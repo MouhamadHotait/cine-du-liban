@@ -36,6 +36,83 @@ TEXT = {
         "fr": "Aucun film pour le moment.",
     },
 
+    # OTP verification (FRC7)
+    "otp_title": {"en": "Verify it's you", "ar": "تأكيد الهوية", "fr": "Vérification"},
+    "otp_intro": {
+        "en": "Enter your email or phone number. We'll send you a 6-digit code.",
+        "ar": "أدخل بريدك الإلكتروني أو رقم هاتفك وسنرسل إليك رمزاً من 6 أرقام.",
+        "fr": "Saisissez votre e-mail ou votre numéro de téléphone. Nous vous enverrons un code à 6 chiffres.",
+    },
+    "otp_contact_label": {"en": "Email or phone number", "ar": "البريد الإلكتروني أو رقم الهاتف", "fr": "E-mail ou numéro de téléphone"},
+    "otp_send": {"en": "Send code", "ar": "أرسل الرمز", "fr": "Envoyer le code"},
+    "otp_code_label": {"en": "6-digit code", "ar": "الرمز المؤلف من 6 أرقام", "fr": "Code à 6 chiffres"},
+    "otp_code_sent_to": {"en": "Code sent to", "ar": "تم إرسال الرمز إلى", "fr": "Code envoyé à"},
+    "otp_verify": {"en": "Verify", "ar": "تأكيد", "fr": "Valider"},
+    "otp_change": {"en": "Use a different email or phone", "ar": "استخدم بريداً أو رقماً آخر", "fr": "Utiliser un autre e-mail ou numéro"},
+    "otp_resend": {"en": "Send a new code", "ar": "أرسل رمزاً جديداً", "fr": "Renvoyer un code"},
+    "otp_valid_note": {
+        "en": "The code is valid for 5 minutes. You have 3 attempts.",
+        "ar": "الرمز صالح لمدة 5 دقائق ولديك 3 محاولات.",
+        "fr": "Le code est valable 5 minutes. Vous avez 3 essais.",
+    },
+    "otp_sent_email": {
+        "en": "We sent a code to your email. Check your spam folder if you don't see it.",
+        "ar": "أرسلنا رمزاً إلى بريدك الإلكتروني. تحقّق من مجلد الرسائل غير المرغوب فيها إن لم تجده.",
+        "fr": "Un code a été envoyé à votre e-mail. Vérifiez vos spams si vous ne le voyez pas.",
+    },
+    "otp_sent_phone": {
+        "en": "Demo mode: SMS is not connected, so your code is shown here.",
+        "ar": "وضع العرض: خدمة الرسائل القصيرة غير متصلة، لذلك يظهر رمزك هنا.",
+        "fr": "Mode démo : les SMS ne sont pas connectés, votre code s'affiche donc ici.",
+    },
+    "otp_demo_code": {"en": "Your code", "ar": "رمزك", "fr": "Votre code"},
+    "otp_invalid_contact": {
+        "en": "Please enter a valid email or phone number.",
+        "ar": "يرجى إدخال بريد إلكتروني أو رقم هاتف صحيح.",
+        "fr": "Veuillez saisir un e-mail ou un numéro de téléphone valide.",
+    },
+    "otp_send_failed": {
+        "en": "We couldn't send the code. Please try again.",
+        "ar": "تعذّر إرسال الرمز. يرجى المحاولة مرة أخرى.",
+        "fr": "Impossible d'envoyer le code. Veuillez réessayer.",
+    },
+    "otp_sms_unavailable": {
+        "en": "SMS is not available. Please use your email.",
+        "ar": "خدمة الرسائل القصيرة غير متاحة. يرجى استخدام بريدك الإلكتروني.",
+        "fr": "Les SMS ne sont pas disponibles. Veuillez utiliser votre e-mail.",
+    },
+    "otp_none": {"en": "Please request a code first.", "ar": "يرجى طلب الرمز أولاً.", "fr": "Veuillez d'abord demander un code."},
+    "otp_expired": {
+        "en": "This code has expired. Please request a new one.",
+        "ar": "انتهت صلاحية هذا الرمز. يرجى طلب رمز جديد.",
+        "fr": "Ce code a expiré. Veuillez en demander un nouveau.",
+    },
+    "otp_wrong": {
+        "en": "Wrong code. Attempts left: {n}.",
+        "ar": "الرمز غير صحيح. المحاولات المتبقية: {n}.",
+        "fr": "Code incorrect. Essais restants : {n}.",
+    },
+    "otp_too_many": {
+        "en": "Too many wrong attempts. Please request a new code.",
+        "ar": "محاولات خاطئة كثيرة. يرجى طلب رمز جديد.",
+        "fr": "Trop d'essais incorrects. Veuillez demander un nouveau code.",
+    },
+    "otp_email_subject": {
+        "en": "Your Ciné du Liban verification code",
+        "ar": "رمز التحقق من سينما لبنان",
+        "fr": "Votre code de vérification Ciné du Liban",
+    },
+    "otp_email_body": {
+        "en": "Use this code to continue on Ciné du Liban. It is valid for 5 minutes.",
+        "ar": "استخدم هذا الرمز للمتابعة على موقع سينما لبنان. الرمز صالح لمدة 5 دقائق.",
+        "fr": "Utilisez ce code pour continuer sur Ciné du Liban. Il est valable 5 minutes.",
+    },
+    "otp_email_ignore": {
+        "en": "If you didn't ask for this code, you can ignore this email.",
+        "ar": "إذا لم تطلب هذا الرمز، يمكنك تجاهل هذه الرسالة.",
+        "fr": "Si vous n'avez pas demandé ce code, vous pouvez ignorer cet e-mail.",
+    },
+
     # Film genres (key = "genre_" + genre in lowercase)
     "genre_drama": {"en": "Drama", "ar": "دراما", "fr": "Drame"},
     "genre_comedy": {"en": "Comedy", "ar": "كوميديا", "fr": "Comédie"},

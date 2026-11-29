@@ -101,3 +101,12 @@ STORAGES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Email (Brevo) and OTP
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+EMAIL_SENDER = os.environ.get("EMAIL_SENDER", "")
+EMAIL_SENDER_NAME = "Ciné du Liban"
+SMS_DEMO_MODE = True  # no SMS service: codes for phone numbers are shown on screen
+
+# FRC7: verification lasts until the client leaves the website (closes the browser)
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True

@@ -5,7 +5,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .auth import authenticate, current_staff, login_staff, logout_staff, portal_home_url
-from .i18n import LANGUAGES
+from .i18n import LANGUAGES, get_lang, translate
+from .otp import attempts_left, cancel_otp, get_verified_client, pending_otp, send_otp, verify_otp
 from .models import Film
 
 
@@ -24,6 +25,55 @@ def set_language(request, code):
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         next_url = "/"
     return redirect(next_url)
+
+
+# ---------- Client OTP verification (FRC7) ----------
+
+def _safe_next(request, default="/"):
+    next_url = request.GET.get("next") or request.POST.get("next") or default
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return default
+    return next_url
+
+
+@never_cache
+def verify(request):
+    """Two steps on one page: 1) enter phone/email, 2) enter the 6-digit code."""
+    next_url = _safe_next(request)
+    if get_verified_client(request) is not None:
+        return redirect(next_url)
+
+    lang = get_lang(request)
+    error = None
+    notice = None
+    demo_code = None
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "send":
+            result = send_otp(request, request.POST.get("contact"))
+            if result["ok"]:
+                notice = translate("otp_sent_email" if result["kind"] == "email" else "otp_sent_phone", lang)
+                demo_code = result["demo_code"]
+            else:
+                error = translate(result["error"], lang)
+        elif action == "check":
+            client, error_code = verify_otp(request, request.POST.get("code"))
+            if client is not None:
+                return redirect(next_url)
+            error = translate(error_code, lang)
+            if error_code == "otp_wrong":
+                error = error.replace("{n}", str(attempts_left(request)))
+        elif action == "restart":
+            cancel_otp(request)
+
+    return render(request, "core/verify.html", {
+        "pending": pending_otp(request),
+        "error": error,
+        "notice": notice,
+        "demo_code": demo_code,
+        "next": next_url,
+    })
 
 
 # ---------- Staff / administrator login (FRA1, FRS1, NFR7, NFR9) ----------
