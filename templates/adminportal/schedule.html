@@ -1,0 +1,66 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration</div>
+  <h1>Scheduling</h1>
+
+  <form method="get" class="card gold-top form-grid">
+    <div><label>Film</label>
+      <select name="film" required>
+        <option value="">Choose…</option>
+        {% for f in films %}<option value="{{ f.id }}" {% if f.id == film.id %}selected{% endif %}>{{ f.title }} ({{ f.duration }} min)</option>{% endfor %}
+      </select></div>
+    <div><label>Hall</label>
+      <select name="hall" required>
+        <option value="">Choose…</option>
+        {% for h in halls %}<option value="{{ h.id }}" {% if h.id == hall.id %}selected{% endif %}>{{ h.name }} ({{ h.get_hall_type_display }})</option>{% endfor %}
+      </select></div>
+    <div><label>Date</label><input type="date" name="date" value="{{ day|date:'Y-m-d' }}" required></div>
+    <div class="span-all form-actions"><button type="submit" class="btn btn-primary">Show free slots</button></div>
+  </form>
+
+  {% if film and hall %}
+    <div class="dash-grid">
+      <div class="card">
+        <h3>{{ hall.name }} on {{ day|date:"D d/m/Y" }}</h3>
+        {% if existing %}
+          <table>
+            <tr><th>Film</th><th>Start</th><th>End</th><th>Clean until</th></tr>
+            {% for e in existing %}
+              <tr><td>{{ e.showing.film.title }}</td><td>{{ e.start|time:"H:i" }}</td><td>{{ e.end|time:"H:i" }}</td>
+                  <td class="muted">+20 min</td></tr>
+            {% endfor %}
+          </table>
+        {% else %}<p class="muted">No showings in this hall on this day.</p>{% endif %}
+      </div>
+
+      <div class="card gold-top">
+        <h3>Free slots for “{{ film.title }}”</h3>
+        {% if slots %}
+          <ul class="slot-list">
+            {% for a, b in slots %}
+              <li>Start between <strong>{{ a|time:"H:i" }}</strong> and <strong>{{ b|time:"H:i" }}</strong></li>
+            {% endfor %}
+          </ul>
+                    <form method="post" class="form-actions" onsubmit="this.querySelector('button').disabled = true;">
+            {% csrf_token %}
+            <input type="time" name="start" required step="300">
+            <button type="submit" class="btn btn-gold">Save showing</button>
+          </form>
+        {% else %}<p class="muted">No free slot long enough for this film on this day.</p>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="section">
+    <h3>Upcoming showings</h3>
+    <table>
+      <tr><th>Date</th><th>Time</th><th>Hall</th><th>Film</th><th></th></tr>
+      {% for s in upcoming %}
+        <tr><td>{{ s.start_time|date:"D d/m" }}</td><td>{{ s.start_time|time:"H:i" }}</td><td>{{ s.hall.name }}</td><td>{{ s.film.title }}</td>
+          <td><form method="post" action="{% url 'adminportal:showing_cancel' s.id %}"
+                    onsubmit="return confirm('Cancel this showing? Ticket holders will be emailed and card payments refunded.');">
+                {% csrf_token %}<button type="submit" class="btn btn-small btn-danger">Cancel</button></form></td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">No upcoming showings.</td></tr>{% endfor %}
+    </table>
+  </div>
+{% endblock %}
