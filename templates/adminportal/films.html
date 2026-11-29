@@ -1,0 +1,15 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration</div>
+  <h1>Films</h1>
+  <a href="{% url 'adminportal:film_new' %}" class="btn btn-gold">+ Add a film</a>
+
+  <div class="section">
+    <h3>Now Showing</h3>
+    {% include "adminportal/_film_table.html" with films=now_showing %}
+  </div>
+  <div class="section">
+    <h3>Coming Soon</h3>
+    {% include "adminportal/_film_table.html" with films=coming_soon %}
+  </div>
+{% endblock %}

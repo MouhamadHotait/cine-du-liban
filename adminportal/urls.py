@@ -4,8 +4,10 @@ from . import views
 
 app_name = "adminportal"
 
-# Administration portal pages (Omar, Ibrahim). Add one path per page, e.g.:
-#   path("films/", views.films, name="films"),
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("films/", views.films, name="films"),
+    path("films/new/", views.film_edit, name="film_new"),
+    path("films/<int:film_id>/edit/", views.film_edit, name="film_edit"),
+    path("films/<int:film_id>/delete/", views.film_delete, name="film_delete"),
 ]
