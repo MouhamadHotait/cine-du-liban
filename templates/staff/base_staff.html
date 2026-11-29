@@ -3,11 +3,13 @@
 {% block portal_label %}Staff Portal{% endblock %}
 {% block nav %}
   {# Each role only sees its own tools (NFR8) #}
-  <a href="{% url 'staff:dashboard' %}">Dashboard</a>
-  {% if request.staff.role == "CASHIER" %}<a href="#">Cash collection</a>{% endif %}
-  {% if request.staff.role == "CHECKER" %}<a href="#">Scan tickets</a>{% endif %}
-  {% if request.staff.role == "PROJECTIONIST" %}<a href="#">Today's showings</a>{% endif %}
-  {% if request.staff.role == "CLEANER" %}<a href="#">Cleaning windows</a>{% endif %}
-  <a href="#">My hours</a>
-  <a href="#">Requests</a>
+  {% with role=request.staff.role path=request.path %}
+    <a href="{% url 'staff:dashboard' %}" class="{% if path == '/staff/' %}active{% endif %}">Dashboard</a>
+    {% if role == "CASHIER" %}<a href="{% url 'staff:cashier' %}" class="{% if 'cashier' in path %}active{% endif %}">Cash collection</a>{% endif %}
+    {% if role == "CHECKER" %}<a href="{% url 'staff:checker' %}" class="{% if 'checker' in path %}active{% endif %}">Scan tickets</a>{% endif %}
+    {% if role == "PROJECTIONIST" %}<a href="{% url 'staff:projectionist' %}" class="{% if 'projectionist' in path %}active{% endif %}">Today's showings</a>{% endif %}
+    {% if role == "CLEANER" %}<a href="{% url 'staff:cleaner' %}" class="{% if 'cleaner' in path %}active{% endif %}">Cleaning windows</a>{% endif %}
+    <a href="{% url 'staff:hours' %}" class="{% if 'hours' in path %}active{% endif %}">My hours</a>
+    <a href="{% url 'staff:requests' %}" class="{% if 'requests' in path %}active{% endif %}">Requests</a>
+  {% endwith %}
 {% endblock %}

@@ -1,0 +1,44 @@
+{% extends "staff/base_staff.html" %}
+{% block content %}
+  <div class="eyebrow">Staff Portal</div>
+  <h1>Requests</h1>
+  {% if sent %}<div class="alert alert-success">Your request was sent to the administrator.</div>{% endif %}
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+  <div class="dash-grid">
+    <div class="card gold-top">
+      <h3>New request</h3>
+      <form method="post">
+        {% csrf_token %}
+        <label for="type">Type</label>
+        <select id="type" name="type" required>
+          {% for value, label in types %}<option value="{{ value }}">{{ label }}{% if value != "DAY_OFF" %} shift preference{% endif %}</option>{% endfor %}
+        </select>
+        <div class="form-row">
+          <div><label for="start_date">From</label><input id="start_date" name="start_date" type="date" min="{{ today|date:'Y-m-d' }}" required></div>
+          <div><label for="end_date">To</label><input id="end_date" name="end_date" type="date" min="{{ today|date:'Y-m-d' }}"></div>
+        </div>
+        <label for="reason">Reason (optional)</label>
+        <textarea id="reason" name="reason" rows="3"></textarea>
+        <button type="submit" class="btn btn-primary btn-block">Send request</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>My requests</h3>
+      {% if requests %}
+        <table>
+          <tr><th>Type</th><th>Dates</th><th>Reason</th><th>Status</th></tr>
+          {% for r in requests %}
+            <tr><td>{{ r.get_type_display }}</td>
+                <td>{{ r.start_date|date:"d/m" }}{% if r.end_date != r.start_date %} – {{ r.end_date|date:"d/m" }}{% endif %}</td>
+                <td>{{ r.reason|default:"–" }}</td>
+                <td><span class="badge req-{{ r.status|lower }}">{{ r.get_status_display }}</span></td></tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p class="muted">No requests yet.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

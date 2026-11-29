@@ -1,0 +1,24 @@
+{% extends "staff/base_staff.html" %}
+{% block content %}
+  <div class="eyebrow">Cleaner</div>
+  <h1>Cleaning windows – {{ day|date:"l d/m/Y" }}</h1>
+  <form method="get" class="day-picker">
+    <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" onchange="this.form.submit()">
+  </form>
+
+  {% for hall in schedule %}
+    <div class="section">
+      <h3>{{ hall.hall.name }}</h3>
+      <table>
+        <tr><th>Clean from</th><th>Until</th><th>After</th><th>Before</th></tr>
+        {% for w in hall.cleaning %}
+          <tr><td><strong>{{ w.start|time:"H:i" }}</strong></td><td><strong>{{ w.end|time:"H:i" }}</strong></td>
+              <td>{{ w.after.film.title }}</td>
+              <td>{% if w.next %}{{ w.next.film.title }} ({{ w.next.start_time|time:"H:i" }}){% else %}<span class="muted">Last showing of the day</span>{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% empty %}
+    <p class="muted">No showings on this day.</p>
+  {% endfor %}
+{% endblock %}

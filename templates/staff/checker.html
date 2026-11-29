@@ -1,0 +1,89 @@
+{% extends "staff/base_staff.html" %}
+{% block content %}
+  <div class="eyebrow">Ticket Checker</div>
+  <h1>Scan tickets</h1>
+
+  {% if not showings %}
+    <p class="muted">No showings in the next hours.</p>
+  {% else %}
+    <form method="get" class="card search-bar">
+      <select name="showing" onchange="this.form.submit()">
+        {% for s in showings %}
+          <option value="{{ s.id }}" {% if s.id == selected.id %}selected{% endif %}>
+            {{ s.start_time|date:"D H:i" }} · {{ s.hall.name }} · {{ s.film.title }}
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+
+    <div class="checker">
+      <div class="card checker-camera">
+        <div id="reader"></div>
+        <button type="button" id="start" class="btn btn-gold btn-block">Start camera</button>
+        <form id="manual" class="manual-entry">
+          <input id="manual-code" placeholder="Or type the ticket code" autocomplete="off">
+          <button type="submit" class="btn btn-outline btn-small">Check</button>
+        </form>
+      </div>
+      <div id="result" class="card checker-result waiting">
+        <div class="result-label">Ready to scan</div>
+        <div class="result-details">Point the camera at a ticket's QR code.</div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if selected %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+  (function () {
+    const showingId = "{{ selected.id }}";
+    const csrf = "{{ csrf_token }}";
+    const box = document.getElementById("result");
+    let lastCode = "", lastTime = 0, busy = false;
+
+    function show(data) {
+      box.className = "card checker-result " + data.result;
+      let details = "";
+      if (data.seat) {
+        details = "Seat " + data.seat + " · " + data.number + "<br>" + data.film + " · " + data.hall + " · " + data.when;
+      }
+      box.innerHTML = '<div class="result-label">' + data.label + '</div><div class="result-details">' + details + "</div>";
+      if (navigator.vibrate) navigator.vibrate(data.result === "valid" ? 80 : [80, 60, 80]);
+    }
+
+    async function check(code) {
+      const now = Date.now();
+      if (busy || (code === lastCode && now - lastTime < 4000)) return;  // ignore repeated reads of the same QR
+      busy = true; lastCode = code; lastTime = now;
+      try {
+        const body = new URLSearchParams({ code: code, showing: showingId });
+        const response = await fetch("{% url 'staff:checker_validate' %}", {
+          method: "POST", body: body, headers: { "X-CSRFToken": csrf },
+        });
+        if (response.redirected) { window.location = response.url; return; }
+        show(await response.json());
+      } catch (e) {
+        show({ result: "error", label: "Connection problem – try again" });
+      } finally {
+        busy = false;
+      }
+    }
+
+    document.getElementById("start").addEventListener("click", function () {
+      const scanner = new Html5Qrcode("reader");
+      scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 230 }, check)
+        .then(() => { this.style.display = "none"; })
+        .catch(() => show({ result: "error", label: "Camera not available. Allow camera access, or type the code." }));
+    });
+
+    document.getElementById("manual").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const input = document.getElementById("manual-code");
+      if (input.value.trim()) { lastCode = ""; check(input.value.trim()); input.value = ""; }
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

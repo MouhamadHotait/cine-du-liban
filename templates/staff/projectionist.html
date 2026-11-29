@@ -1,0 +1,23 @@
+{% extends "staff/base_staff.html" %}
+{% block content %}
+  <div class="eyebrow">Projectionist</div>
+  <h1>Showings – {{ day|date:"l d/m/Y" }}</h1>
+  <form method="get" class="day-picker">
+    <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" onchange="this.form.submit()">
+  </form>
+
+  {% for hall in schedule %}
+    <div class="section">
+      <h3>{{ hall.hall.name }} <span class="badge">{{ hall.hall.get_hall_type_display }}</span></h3>
+      <table>
+        <tr><th>Film</th><th>Start</th><th>End</th><th>Length</th></tr>
+        {% for item in hall.showings %}
+          <tr><td><strong>{{ item.showing.film.title }}</strong></td><td>{{ item.start|time:"H:i" }}</td>
+              <td>{{ item.end|time:"H:i" }}</td><td>{{ item.showing.film.duration }} min</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% empty %}
+    <p class="muted">No showings on this day.</p>
+  {% endfor %}
+{% endblock %}

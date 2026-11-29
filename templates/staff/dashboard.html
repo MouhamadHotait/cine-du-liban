@@ -2,5 +2,63 @@
 {% block content %}
   <div class="eyebrow">Staff Portal</div>
   <h1>Hello, {{ request.staff.name }}</h1>
-  <p class="muted">Role: {{ request.staff.get_role_display }}</p>
+  <p class="muted">Role: <strong>{{ request.staff.get_role_display }}</strong></p>
+
+  <div class="dash-grid">
+    <div class="card gold-top">
+      <h3>Attendance</h3>
+      {% if entry %}
+        <p class="status-pill on">Checked in since {{ entry.check_in_time|time:"H:i" }}</p>
+        <p class="muted">Logging out will check you out. You are checked out automatically one hour after your shift ends.</p>
+      {% else %}
+        <p class="status-pill off">Not checked in</p>
+        <form method="post" action="{% url 'staff:check_in' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-gold">Check in</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card gold-top">
+      <h3>Hours worked</h3>
+      <div class="stat-row">
+        <div><span class="stat">{{ hours.day }}</span><span class="stat-label">Today</span></div>
+        <div><span class="stat">{{ hours.week }}</span><span class="stat-label">This week</span></div>
+        <div><span class="stat">{{ hours.month }}</span><span class="stat-label">This month</span></div>
+      </div>
+      <a href="{% url 'staff:hours' %}">See all entries →</a>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="card">
+      <h3>Upcoming shifts</h3>
+      {% if shifts %}
+        <table>
+          <tr><th>Date</th><th>From</th><th>To</th></tr>
+          {% for s in shifts %}
+            <tr><td>{{ s.shift.date|date:"D d/m" }}</td><td>{{ s.start|time:"H:i" }}</td><td>{{ s.end|time:"H:i" }}</td></tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p class="muted">No shifts in the next 7 days.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>My requests</h3>
+      {% if requests %}
+        <table>
+          <tr><th>Type</th><th>Dates</th><th>Status</th></tr>
+          {% for r in requests %}
+            <tr><td>{{ r.get_type_display }}</td><td>{{ r.start_date|date:"d/m" }}{% if r.end_date != r.start_date %} – {{ r.end_date|date:"d/m" }}{% endif %}</td>
+                <td><span class="badge req-{{ r.status|lower }}">{{ r.get_status_display }}</span></td></tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p class="muted">No requests yet.</p>
+      {% endif %}
+      <a href="{% url 'staff:requests' %}">New request →</a>
+    </div>
+  </div>
 {% endblock %}

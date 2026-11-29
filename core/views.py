@@ -152,6 +152,8 @@ def staff_login(request):
             return redirect(portal_home_url(staff))
         if request.session.pop("session_expired", False):
             notice = "Your session ended after 30 minutes without activity. Please log in again."
+        elif request.GET.get("auto_checkout"):
+            notice = "You were checked out automatically one hour after your shift ended. Please log in again."
         elif request.GET.get("logged_out"):
             notice = "You have been logged out."
 
