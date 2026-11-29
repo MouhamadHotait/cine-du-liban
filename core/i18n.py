@@ -274,6 +274,22 @@ TEXT = {
         "fr": "Vous avez un nouveau message concernant votre demande de salle privée. Pour votre confidentialité, consultez-le sur notre site.",
     },
     "ph_email_button": {"en": "Open the conversation", "ar": "افتح المحادثة", "fr": "Ouvrir la conversation"},
+
+        # ----- Polls (Mohamad Zaiter) -----
+    "poll_label": {"en": "Have your say", "ar": "شاركنا رأيك", "fr": "Donnez votre avis"},
+    "poll_vote": {"en": "Vote", "ar": "صوّت", "fr": "Voter"},
+    "poll_note": {
+        "en": "One vote per email or phone number. We'll ask you to verify it.",
+        "ar": "صوت واحد لكل بريد إلكتروني أو رقم هاتف. سنطلب منك تأكيده.",
+        "fr": "Un vote par e-mail ou numéro de téléphone. Nous vous demanderons de le vérifier.",
+    },
+    "poll_thanks": {"en": "Thank you for voting!", "ar": "شكراً لتصويتك!", "fr": "Merci d'avoir voté !"},
+    "poll_already": {
+        "en": "You have already voted in this poll.",
+        "ar": "لقد صوّتّ في هذا الاستطلاع من قبل.",
+        "fr": "Vous avez déjà voté dans ce sondage.",
+    },
+    
     # Film genres (key = "genre_" + genre in lowercase)
     "genre_drama": {"en": "Drama", "ar": "دراما", "fr": "Drame"},
     "genre_comedy": {"en": "Comedy", "ar": "كوميديا", "fr": "Comédie"},

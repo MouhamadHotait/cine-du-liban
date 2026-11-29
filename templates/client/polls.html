@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load cinema client_tags %}
+{% block title %}{% t "nav_polls" %} – {% t "site_name" %}{% endblock %}
+{% block content %}
+  <div class="section-title">
+    <h2>{% t "nav_polls" %}</h2>
+    <div class="film-strip"></div>
+  </div>
+  <div class="polls-page">
+    {% if voted %}<div class="alert alert-success">{% t "poll_thanks" %}</div>{% endif %}
+    {% if already %}<div class="alert alert-error">{% t "poll_already" %}</div>{% endif %}
+    {% open_polls %}
+  </div>
+{% endblock %}

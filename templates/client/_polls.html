@@ -1,0 +1,22 @@
+{% load cinema %}
+{% for item in polls %}
+  <div class="card gold-top poll-card">
+    <div class="eyebrow">{% t "poll_label" %}</div>
+    <h3>{% local item.poll "question" %}</h3>
+    {% if item.voted %}
+      <p class="muted">{% t "poll_already" %}</p>
+    {% else %}
+      <form method="post" action="{% url 'client:poll_vote' item.poll.id %}" onsubmit="this.querySelector('button').disabled = true;">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+        {% for option in item.poll.options.all %}
+          <label class="poll-option">
+            <input type="radio" name="option" value="{{ option.id }}" required>
+            <span>{% local option.film "title" %}</span>
+          </label>
+        {% endfor %}
+        <button type="submit" class="btn btn-gold">{% t "poll_vote" %}</button>
+        <p class="muted poll-note">{% t "poll_note" %}</p>
+      </form>
+    {% endif %}
+  </div>
+{% endfor %}

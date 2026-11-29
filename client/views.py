@@ -187,3 +187,39 @@ def private_thread(request, reservation_id):
         "can_write": cinema_has_written and reservation.status not in ("APPROVED", "REJECTED"),
         "is_new": request.GET.get("new") == "1",
     })
+# ---------- Polls: voting (FRC16) ----------
+
+from django.db import transaction
+
+from core.models import Poll, PollOption, Vote
+
+SESSION_PENDING_VOTE = "pending_vote"
+
+
+def polls_page(request):
+    return render(request, "client/polls.html", {"voted": request.GET.get("voted"),
+                                                 "already": request.GET.get("already")})
+
+
+def poll_vote(request, poll_id):
+    """POST: remember the choice. If the client isn't verified yet, go through OTP first,
+    then come back here (GET) and cast the remembered vote."""
+    if request.method == "POST":
+        request.session[SESSION_PENDING_VOTE] = {"poll": poll_id, "option": request.POST.get("option")}
+        if get_verified_client(request) is None:
+            return redirect(f"{reverse('verify')}?next={reverse('client:poll_vote', args=[poll_id])}")
+
+    pending = request.session.pop(SESSION_PENDING_VOTE, None)
+    client = get_verified_client(request)
+    if not pending or pending["poll"] != poll_id or client is None:
+        return redirect("client:polls")
+
+    with transaction.atomic():
+        poll = Poll.objects.select_for_update().filter(id=poll_id, status="OPEN").first()
+        option = PollOption.objects.filter(id=pending["option"], poll_id=poll_id).first()
+        if poll is None or option is None:
+            return redirect("client:polls")
+        if Vote.objects.filter(client=client, option__poll=poll).exists():
+            return redirect(reverse("client:polls") + "?already=1")
+        Vote.objects.create(option=option, client=client)
+    return redirect(reverse("client:polls") + "?voted=1")
