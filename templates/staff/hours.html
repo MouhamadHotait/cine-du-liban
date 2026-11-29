@@ -1,0 +1,31 @@
+{% extends "staff/base_staff.html" %}
+{% block content %}
+  <div class="eyebrow">Staff Portal</div>
+  <h1>My hours</h1>
+  <div class="card gold-top">
+    <div class="stat-row">
+      <div><span class="stat">{{ hours.day }}</span><span class="stat-label">Today</span></div>
+      <div><span class="stat">{{ hours.week }}</span><span class="stat-label">This week</span></div>
+      <div><span class="stat">{{ hours.month }}</span><span class="stat-label">This month</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <h3>Check-ins and check-outs</h3>
+    {% if entries %}
+      <table>
+        <tr><th>Date</th><th>Check in</th><th>Check out</th><th>Hours</th><th></th></tr>
+        {% for row in entries %}
+          <tr>
+            <td>{{ row.entry.check_in_time|date:"D d/m/Y" }}</td>
+            <td>{{ row.entry.check_in_time|time:"H:i" }}</td>
+            <td>{% if row.entry.check_out_time %}{{ row.entry.check_out_time|time:"H:i" }}{% else %}<span class="status-pill on">Now</span>{% endif %}</td>
+            <td>{{ row.hours }}</td>
+            <td>{% if row.entry.auto_check_out %}<span class="badge gold">Automatic check-out</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">No entries yet. Press Check in on the dashboard when you start your shift.</p>
+    {% endif %}
+  </div>
+{% endblock %}

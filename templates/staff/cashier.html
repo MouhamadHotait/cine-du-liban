@@ -1,0 +1,65 @@
+{% extends "staff/base_staff.html" %}
+{% block content %}
+  <div class="eyebrow">Cashier</div>
+  <h1>Cash collection</h1>
+
+  {% if not checked_in %}
+    <div class="alert alert-warning">You must be checked in to record cash payments. <a href="{% url 'staff:dashboard' %}">Check in on the dashboard</a>.</div>
+  {% endif %}
+  {% if paid %}<div class="alert alert-success">Payment recorded for {{ paid }}.</div>{% endif %}
+  {% if error == "already_paid" %}<div class="alert alert-info">This reservation was already paid.</div>
+  {% elif error == "expired" %}<div class="alert alert-error">This reservation has expired: its seats were released 20 minutes before the showtime.</div>
+  {% elif error == "not_checked_in" %}<div class="alert alert-error">Check in first.</div>{% endif %}
+
+  <form method="get" class="search-bar card">
+    <input name="q" value="{{ query }}" placeholder="Ticket number (CDL-000042), phone number or email" autofocus>
+    <button type="submit" class="btn btn-primary">Find</button>
+  </form>
+
+  {% if query %}
+    <div class="section">
+      {% if results %}
+        <table>
+          <tr><th>Ticket no.</th><th>Client</th><th>Film</th><th>Showing</th><th>Seats</th><th>Amount</th><th></th></tr>
+          {% for r in results %}
+            <tr>
+              <td><strong>{{ r.number }}</strong></td>
+              <td>{{ r.booking.client.phone_or_email }}</td>
+              <td>{{ r.booking.showing.film.title }}</td>
+              <td>{{ r.booking.showing.start_time|date:"D d/m H:i" }} · {{ r.booking.showing.hall.name }}</td>
+              <td>{{ r.seats }}</td>
+              <td><strong>${{ r.total }}</strong></td>
+              <td>
+                {% if r.booking.status == "PAID" %}
+                  <span class="badge">Paid</span>
+                {% else %}
+                  <form method="post" action="{% url 'staff:cashier_pay' r.booking.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <button type="submit" class="btn btn-gold btn-small" {% if not checked_in %}disabled{% endif %}>Mark as paid</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p class="muted">No cash reservation found for “{{ query }}”.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="section">
+    <h3>Collected by me today</h3>
+    {% if my_payments %}
+      <table>
+        <tr><th>Time</th><th>Ticket no.</th><th>Film</th><th>Amount</th></tr>
+        {% for p in my_payments %}
+          <tr><td>{{ p.time|time:"H:i" }}</td><td>CDL-{{ p.booking.id|stringformat:"06d" }}</td><td>{{ p.booking.showing.film.title }}</td><td>${{ p.amount }}</td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">Nothing collected yet today.</p>
+    {% endif %}
+  </div>
+{% endblock %}
