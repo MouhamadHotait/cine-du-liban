@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% t "pay_failed_title" %} – {% t "site_name" %}{% endblock %}
+{% block content %}
+  <div class="login-wrap">
+    <div class="card gold-top">
+      <h1 class="login-title">{% t "pay_failed_title" %}</h1>
+      <div class="alert alert-error">{% t error_key %}</div>
+      {% if retry_token %}
+        <a href="{% url 'retry_payment' retry_token %}" class="btn btn-primary btn-block">{% t "pay_try_again" %}</a>
+      {% endif %}
+      <p class="login-back"><a href="/">{% t "back_home" %}</a></p>
+    </div>
+  </div>
+{% endblock %}

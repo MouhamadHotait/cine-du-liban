@@ -1,0 +1,31 @@
+{% load cinema %}<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<body style="margin:0;padding:0;background:#faf6ee;font-family:Arial,Helvetica,sans-serif;color:#2b1a1f;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf6ee;padding:32px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e6d9bf;border-radius:14px;overflow:hidden;">
+        <tr><td style="background:#6b1a2c;padding:22px;text-align:center;border-bottom:4px solid #c9a24a;">
+          <div style="color:#f2e3a0;font-size:20px;letter-spacing:6px;text-transform:uppercase;">Ciné du Liban</div>
+          <div style="color:#f2e3a0;font-size:18px;margin-top:4px;">سينما لبنان</div>
+        </td></tr>
+        <tr><td style="padding:26px;">
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">{% t "ticket_email_intro" %}</p>
+          <h2 style="margin:0 0 12px;color:#6b1a2c;font-size:22px;">{% local film "title" %}</h2>
+          <table role="presentation" cellpadding="6" cellspacing="0" style="font-size:14px;width:100%;">
+            <tr><td style="color:#7d6b6f;">{% t "ticket_number" %}</td><td dir="ltr"><strong>{{ number }}</strong></td></tr>
+            <tr><td style="color:#7d6b6f;">{% t "ticket_hall" %}</td><td>{{ showing.hall.name }}</td></tr>
+            <tr><td style="color:#7d6b6f;">{% t "ticket_when" %}</td><td dir="ltr">{{ showing.start_time|date:"d/m/Y · H:i" }}</td></tr>
+            <tr><td style="color:#7d6b6f;">{% t "ticket_seat" %}</td><td dir="ltr">{% for t in tickets %}{{ t.seat.row }}{{ t.seat.number }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+          </table>
+          {% if booking.status == "UNPAID" %}
+            <p style="margin:16px 0 0;padding:12px;background:#fbf5e1;border-radius:8px;font-size:14px;">{% t "ticket_unpaid" %}</p>
+          {% endif %}
+          <p style="text-align:center;margin:24px 0 4px;">
+            <a href="{{ url }}" style="display:inline-block;background:#6b1a2c;color:#f2e3a0;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold;">{% t "ticket_email_link" %}</a>
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

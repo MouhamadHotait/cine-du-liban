@@ -21,13 +21,16 @@ logger = logging.getLogger(__name__)
 BREVO_URL = "https://api.brevo.com/v3/smtp/email"
 
 
-def send_email(to, subject, html, text=None):
-    """Send one email. Returns True if it was handed to Brevo (or printed in dev)."""
+def send_email(to, subject, html, text=None, attachments=None):
+    """Send one email. attachments: [{"name": "file.png", "content": base64 string}].
+    Returns True if it was handed to Brevo (or printed in dev)."""
     api_key = getattr(settings, "BREVO_API_KEY", "")
     if not api_key:
         print("\n" + "=" * 70)
         print(f"EMAIL (not sent – BREVO_API_KEY missing)\nTo: {to}\nSubject: {subject}\n")
         print(text or html)
+        if attachments:
+            print("Attachments:", ", ".join(a["name"] for a in attachments))
         print("=" * 70 + "\n")
         return True
 
@@ -39,6 +42,8 @@ def send_email(to, subject, html, text=None):
     }
     if text:
         payload["textContent"] = text
+    if attachments:
+        payload["attachment"] = attachments
 
     request = urllib.request.Request(
         BREVO_URL,

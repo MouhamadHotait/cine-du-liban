@@ -1,3 +1,4 @@
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -7,7 +8,10 @@ from django.views.decorators.http import require_POST
 from .auth import authenticate, current_staff, login_staff, logout_staff, portal_home_url
 from .i18n import LANGUAGES, get_lang, translate
 from .otp import attempts_left, cancel_otp, get_verified_client, pending_otp, send_otp, verify_otp
-from .models import Film
+from .booking import hold_is_active
+from .models import Booking, Film
+from .payments import complete_card_payment, start_card_payment
+from .tickets import booking_id_from_token, booking_number, qr_svg, ticket_token
 
 
 def home(request):
@@ -73,6 +77,42 @@ def verify(request):
         "notice": notice,
         "demo_code": demo_code,
         "next": next_url,
+    })
+
+
+# ---------- Payment return, failure and tickets (FRC8, FRC10) ----------
+
+@never_cache
+def payment_return(request):
+    booking, error = complete_card_payment(request, request.GET.get("result", ""))
+    if error is None:
+        return redirect(reverse("ticket", args=[ticket_token(booking)]) + "?new=1")
+    can_retry = booking is not None and error == "declined" and hold_is_active(booking)
+    return render(request, "core/payment_failed.html", {
+        "error_key": {"declined": "pay_declined", "expired": "pay_expired"}.get(error, "pay_bad"),
+        "retry_token": ticket_token(booking) if can_retry else None,
+    })
+
+
+def retry_payment(request, token):
+    booking = Booking.objects.filter(id=booking_id_from_token(token), status="HELD").first()
+    if booking is None or not hold_is_active(booking):
+        return render(request, "core/payment_failed.html", {"error_key": "pay_expired"})
+    return start_card_payment(request, booking)
+
+
+def ticket(request, token):
+    booking = (Booking.objects.select_related("showing__film", "showing__hall", "client")
+               .filter(id=booking_id_from_token(token)).first())
+    if booking is None:
+        raise Http404
+    tickets = booking.tickets.select_related("seat").order_by("seat__row", "seat__number")
+    return render(request, "core/ticket.html", {
+        "booking": booking,
+        "number": booking_number(booking),
+        "tickets": [{"ticket": t, "qr": qr_svg(t.qr_code)} for t in tickets],
+        "is_new": request.GET.get("new") == "1",
+        "emailed": "@" in booking.client.phone_or_email,
     })
 
 
