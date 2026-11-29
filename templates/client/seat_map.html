@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% t "book_title" %} – {% local showing.film "title" %}{% endblock %}
+{% block content %}
+  <div class="booking-head">
+    <div class="eyebrow">{% t "book_title" %}</div>
+    <h1>{% local showing.film "title" %}</h1>
+    <p class="muted">
+      {{ showing.hall.name }} · {% if showing.hall.hall_type == "IMMERSIVE" %}{% t "hall_immersive" %}{% else %}{% t "hall_standard" %}{% endif %}
+      · <span dir="ltr">{{ showing.start_time|date:"d/m/Y · H:i" }}</span>
+    </p>
+  </div>
+
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  {% if showing.hall.photo %}<img src="{{ showing.hall.photo }}" alt="{{ showing.hall.name }}" class="hall-photo">{% endif %}
+
+  <div class="seat-legend">
+    <span><i class="seat-dot STANDARD"></i>{% t "seat_standard" %} <b dir="ltr">${{ prices.STANDARD }}</b></span>
+    <span><i class="seat-dot PREMIUM"></i>{% t "seat_premium" %} <b dir="ltr">${{ prices.PREMIUM }}</b></span>
+    <span><i class="seat-dot VIP"></i>{% t "seat_vip" %} <b dir="ltr">${{ prices.VIP }}</b></span>
+    <span><i class="seat-dot taken"></i>{% t "seat_taken" %}</span>
+    <span><i class="seat-dot selected"></i>{% t "seat_selected" %}</span>
+  </div>
+
+  <div class="seat-map card" dir="ltr">
+    <div class="screen">{% t "screen" %}</div>
+    {% for row in rows %}
+      <div class="seat-row">
+        <span class="row-label">{{ row.row }}</span>
+        {% for seat in row.seats %}
+          <button type="button" class="seat {{ seat.type }}{% if seat.taken %} taken{% endif %}"
+                  data-id="{{ seat.id }}" data-label="{{ seat.label }}" data-price="{{ seat.price }}"
+                  title="{{ seat.label }}" {% if seat.taken %}disabled{% endif %}>{{ seat.number }}</button>
+        {% endfor %}
+        <span class="row-label">{{ row.row }}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="booking-bar card gold-top" id="booking-form">
+    {% csrf_token %}
+    <input type="hidden" name="seats" id="seats-input">
+    <div>
+      <div class="muted">{% t "selected_seats" %}: <strong id="seat-list" dir="ltr">–</strong></div>
+      <div class="booking-total">{% t "total" %}: <span dir="ltr">$<span id="seat-total">0.00</span></span></div>
+    </div>
+    <button type="submit" class="btn btn-gold" id="continue" disabled>{% t "continue" %}</button>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const max = {{ max_seats }};
+    const chosen = new Map();
+    const list = document.getElementById("seat-list");
+    const total = document.getElementById("seat-total");
+    const input = document.getElementById("seats-input");
+    const button = document.getElementById("continue");
+
+    function refresh() {
+      const seats = [...chosen.values()];
+      list.textContent = seats.length ? seats.map(s => s.label).join(", ") : "–";
+      total.textContent = seats.reduce((sum, s) => sum + s.price, 0).toFixed(2);
+      input.value = [...chosen.keys()].join(",");
+      button.disabled = seats.length === 0;
+    }
+
+    document.querySelectorAll(".seat:not(.taken)").forEach(function (seat) {
+      seat.addEventListener("click", function () {
+        const id = seat.dataset.id;
+        if (chosen.has(id)) {
+          chosen.delete(id);
+          seat.classList.remove("selected");
+        } else if (chosen.size < max) {
+          chosen.set(id, { label: seat.dataset.label, price: parseFloat(seat.dataset.price) });
+          seat.classList.add("selected");
+        }
+        refresh();
+      });
+    });
+
+    document.getElementById("booking-form").addEventListener("submit", function () { button.disabled = true; });
+  })();
+</script>
+{% endblock %}
