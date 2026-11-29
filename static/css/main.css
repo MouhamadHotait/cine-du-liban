@@ -445,3 +445,12 @@ html[dir="rtl"] .ticket-facts dt { font-family: var(--font-ar); letter-spacing: 
 @media (max-width: 800px) { .form-grid { grid-template-columns: 1fr; } }
 .slot-list { padding-inline-start: 1.1rem; margin: 0 0 1rem; line-height: 1.9; }
 .price-input { max-width: 140px; }
+.poll-head { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.poll-head form { margin-top: 0.5rem; }
+.bar-cell { width: 45%; }
+.vote-bar { height: 10px; border-radius: 999px; background: var(--gold-gradient-soft); }
+.film-checks ul, .film-checks div { list-style: none; padding: 0; margin: 0; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.4rem; }
+.film-checks label { text-transform: none; letter-spacing: 0; font-family: var(--font-body);
+  font-weight: 500; color: var(--text); margin: 0; display: flex; gap: 0.5rem; align-items: center; }
+.film-checks input { width: auto; }

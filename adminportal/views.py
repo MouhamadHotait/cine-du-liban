@@ -142,3 +142,44 @@ def prices(request):
         messages.error(request, "Some prices are not valid. Nothing was saved.")
 
     return render(request, "adminportal/prices.html", {"rows": rows})
+    # ---------- Polls (FRA13) ----------
+
+from django.db.models import Count
+
+from core.models import Poll, PollOption
+
+from .forms import PollForm
+
+
+@admin_required
+def polls(request):
+    rows = []
+    for poll in Poll.objects.order_by("-id"):
+        options = (poll.options.select_related("film").annotate(count=Count("votes"))
+                   .order_by("-count", "film__title"))
+        total = sum(o.count for o in options)
+        rows.append({"poll": poll, "options": options, "total": total})
+    return render(request, "adminportal/polls.html", {"rows": rows})
+
+
+@admin_required
+def poll_new(request):
+    form = PollForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            poll = form.save()  # saved as Open = published on the Client Portal
+            for film in form.cleaned_data["films"]:
+                PollOption.objects.create(poll=poll, film=film)
+        messages.success(request, "The poll is published on the cinema website.")
+        return redirect("adminportal:polls")
+    return render(request, "adminportal/poll_form.html", {"form": form})
+
+
+@admin_required
+@require_POST
+def poll_close(request, poll_id):
+    poll = get_object_or_404(Poll, id=poll_id)
+    poll.status = "CLOSED"
+    poll.save(update_fields=["status"])
+    messages.success(request, "The poll is closed. Clients can no longer vote.")
+    return redirect("adminportal:polls")

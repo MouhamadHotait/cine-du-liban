@@ -1,0 +1,39 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration</div>
+  <h1>Polls</h1>
+  <a href="{% url 'adminportal:poll_new' %}" class="btn btn-gold">+ New poll</a>
+
+  {% for row in rows %}
+    <div class="card {% if row.poll.status == 'OPEN' %}gold-top{% endif %} section">
+      <div class="poll-head">
+        <div>
+          <h3>{{ row.poll.question }}</h3>
+          <div class="muted" dir="rtl">{{ row.poll.question_arabic }}</div>
+          <div class="muted">{{ row.poll.question_french }}</div>
+        </div>
+        <div>
+          {% if row.poll.status == "OPEN" %}
+            <span class="badge gold">Open</span>
+            <form method="post" action="{% url 'adminportal:poll_close' row.poll.id %}"
+                  onsubmit="return confirm('Close this poll? Clients will no longer be able to vote.');">
+              {% csrf_token %}<button type="submit" class="btn btn-small btn-danger">Close poll</button>
+            </form>
+          {% else %}
+            <span class="badge">Closed</span>
+          {% endif %}
+        </div>
+      </div>
+      <table>
+        <tr><th>Film</th><th>Votes</th><th></th></tr>
+        {% for o in row.options %}
+          <tr><td>{{ o.film.title }}</td><td><strong>{{ o.count }}</strong></td>
+              <td class="bar-cell"><div class="vote-bar" style="width: {% if row.total %}{% widthratio o.count row.total 100 %}{% else %}0{% endif %}%"></div></td></tr>
+        {% endfor %}
+      </table>
+      <p class="muted">{{ row.total }} vote{{ row.total|pluralize }} in total</p>
+    </div>
+  {% empty %}
+    <p class="muted section">No polls yet.</p>
+  {% endfor %}
+{% endblock %}
