@@ -1,0 +1,23 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration</div>
+  <h1>Ticket prices</h1>
+  <p class="muted">One price for each hall type and seat type. New prices apply to new bookings only.</p>
+  <form method="post" class="card gold-top" onsubmit="this.querySelector('button').disabled = true;">
+    {% csrf_token %}
+    <table>
+      <tr><th>Hall type</th><th>Seat type</th><th>Price ($)</th></tr>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.hall }}</td>
+          <td>{{ row.seat }}</td>
+          <td>
+            <input name="price_{{ row.price.id }}" value="{{ row.value }}" inputmode="decimal" class="price-input" required>
+            {% if row.error %}<div class="field-error">{{ row.error }}</div>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Save prices</button></div>
+  </form>
+{% endblock %}

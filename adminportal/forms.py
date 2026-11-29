@@ -29,3 +29,28 @@ class FilmForm(forms.ModelForm):
             "description_french": forms.Textarea(attrs={"rows": 3}),
             "title_arabic": forms.TextInput(attrs={"dir": "rtl"}),
         }
+from core.models import Poll
+
+
+class PollForm(forms.ModelForm):
+    films = forms.ModelMultipleChoiceField(
+        queryset=Film.objects.order_by("title"),
+        widget=forms.CheckboxSelectMultiple,
+        label="Film options (choose 2 to 5)",
+    )
+
+    class Meta:
+        model = Poll
+        fields = ["question", "question_arabic", "question_french"]
+        labels = {
+            "question": "Question (English)",
+            "question_arabic": "Question (Arabic)",
+            "question_french": "Question (French)",
+        }
+        widgets = {"question_arabic": forms.TextInput(attrs={"dir": "rtl"})}
+
+    def clean_films(self):
+        films = self.cleaned_data["films"]
+        if not 2 <= len(films) <= 5:
+            raise forms.ValidationError("A poll needs between 2 and 5 film options.")
+        return films
