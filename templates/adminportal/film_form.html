@@ -1,0 +1,23 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration · Films</div>
+  <h1>{% if film %}Edit “{{ film.title }}”{% else %}Add a film{% endif %}</h1>
+
+  <form method="post" class="card gold-top admin-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-grid">
+      {% for field in form %}
+        <div class="{% if 'description' in field.name %}span-all{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="field-error">{{ field.errors|join:", " }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a href="{% url 'adminportal:films' %}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

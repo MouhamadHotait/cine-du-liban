@@ -1,0 +1,25 @@
+{% if films %}
+  <table>
+    <tr><th>Title</th><th>Arabic</th><th>French</th><th>Genre</th><th>Length</th><th>Release</th><th></th></tr>
+    {% for film in films %}
+      <tr>
+        <td><strong>{{ film.title }}</strong></td>
+        <td dir="rtl">{{ film.title_arabic|default:"–" }}</td>
+        <td>{{ film.title_french|default:"–" }}</td>
+        <td>{{ film.genre }}</td>
+        <td>{{ film.duration }} min</td>
+        <td>{{ film.release_date|date:"d/m/Y" }}</td>
+        <td class="row-actions">
+          <a href="{% url 'adminportal:film_edit' film.id %}" class="btn btn-outline btn-small">Edit</a>
+          <form method="post" action="{% url 'adminportal:film_delete' film.id %}"
+                onsubmit="return confirm('Remove {{ film.title|escapejs }}?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-small btn-danger">Remove</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p class="muted">No films here yet.</p>
+{% endif %}

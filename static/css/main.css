@@ -433,3 +433,13 @@ html[dir="rtl"] .ticket-facts dt { font-family: var(--font-ar); letter-spacing: 
   .otp-links { flex-direction: column; gap: 0.6rem; }
   .footer-name { font-size: 1rem; letter-spacing: 0.2em; }
 }
+/* ---------- Admin forms ---------- */
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1.25rem; }
+.form-grid .span-all { grid-column: 1 / -1; }
+.form-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+.field-error { color: var(--burgundy); font-size: 0.85rem; margin-top: 0.25rem; }
+.row-actions { display: flex; gap: 0.5rem; }
+.row-actions form { margin: 0; }
+.btn-danger { background: transparent; color: var(--burgundy); border: 1.5px solid var(--burgundy); }
+.btn-danger:hover { background: var(--burgundy); color: var(--ivory); }
+@media (max-width: 800px) { .form-grid { grid-template-columns: 1fr; } }
