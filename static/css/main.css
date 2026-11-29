@@ -380,3 +380,56 @@ html[dir="rtl"] .ticket-facts dt { font-family: var(--font-ar); letter-spacing: 
 .checker-result.used .result-label, .checker-result.wrong_showing .result-label,
 .checker-result.cancelled .result-label, .checker-result.unknown .result-label, .checker-result.error .result-label { color: var(--burgundy-dark); }
 .checker-result.unpaid { background: #fbf5e1; border-color: var(--gold); } .checker-result.unpaid .result-label { color: #6b5310; }
+
+/* ==========================================================
+   Responsive: tablets and phones
+   ========================================================== */
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.25rem; }
+  /* Menu becomes one swipeable line instead of wrapping or overflowing */
+  .main-nav, .portal .main-nav {
+    flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
+    gap: 1.25rem; padding-bottom: 0.35rem; scrollbar-width: none;
+  }
+  .main-nav::-webkit-scrollbar { display: none; }
+  .main-nav a { font-size: 0.7rem; letter-spacing: 0.12em; flex-shrink: 0; }
+  html[dir="rtl"] .main-nav a { font-size: 0.9rem; }
+}
+
+@media (max-width: 600px) {
+  h1 { font-size: 1.7rem; }
+  .section { margin-block: 2rem; }
+  .hero { padding: 1.75rem 1.25rem; }
+  .hero p { font-size: 0.95rem; }
+
+  /* Two film cards per row */
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+  .film-card .info { padding: 0.6rem 0.7rem 0.8rem; }
+  .film-card h3 { font-size: 0.95rem; }
+  .film-card .meta { font-size: 0.72rem; }
+  .poster-placeholder { padding: 0.75rem; }
+  .poster-placeholder span { font-size: 0.85rem; letter-spacing: 0.08em; }
+  html[dir="rtl"] .poster-placeholder span { font-size: 1.1rem; }
+
+  /* Header: logo on top, language + login on one line */
+  .header-actions { width: 100%; justify-content: space-between; }
+  .brand img { height: 32px; }
+  .brand-ar { font-size: 1.4rem; }
+  .portal-label { font-size: 0.6rem; letter-spacing: 0.14em; }
+  .user-chip { text-align: start; }
+
+  /* Wide tables scroll sideways inside their card instead of breaking the page */
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+
+  .card { padding: 1.1rem; }
+  .stat { font-size: 1.45rem; }
+  .stat-label { font-size: 0.65rem; }
+  .search-bar { flex-direction: column; align-items: stretch; }
+  .form-row { flex-direction: column; gap: 0; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .checker-result { min-height: 180px; }
+  .checker-result .result-label { font-size: 1.6rem; }
+  .login-wrap { margin: 0.5rem auto; }
+  .otp-links { flex-direction: column; gap: 0.6rem; }
+  .footer-name { font-size: 1rem; letter-spacing: 0.2em; }
+}
