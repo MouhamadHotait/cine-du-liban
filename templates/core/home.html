@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static cinema %}
+{% block content %}
+  <section class="hero">
+    <div class="eyebrow">{% t "tagline" %}</div>
+    <h1>{% t "now_showing" %}</h1>
+    <p>{% t "hero_text" %}</p>
+    <a href="#now-showing" class="btn btn-gold">{% t "book_now" %}</a>
+  </section>
+
+  <section class="section" id="now-showing">
+    <div class="section-title">
+      <h2>{% t "now_showing" %}</h2>
+      <div class="film-strip"></div>
+    </div>
+    <div class="grid">
+      {% for film in now_showing %}
+        {% include "core/_film_card.html" %}
+      {% empty %}
+        <p>{% t "no_films" %}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <h2>{% t "coming_soon" %}</h2>
+      <div class="film-strip"></div>
+    </div>
+    <div class="grid">
+      {% for film in coming_soon %}
+        {% include "core/_film_card.html" %}
+      {% empty %}
+        <p>{% t "no_films" %}</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

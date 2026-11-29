@@ -1,0 +1,62 @@
+{% load static cinema %}<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% t "site_name" %}{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand">
+        {% if lang == "ar" %}
+          <img class="brand-mark" src="{% static 'img/favicon.png' %}" alt="">
+          <span class="brand-ar">سينما لبنان</span>
+        {% else %}
+          <img src="{% static 'img/logo-wordmark.png' %}" alt="{% t 'site_name' %}">
+        {% endif %}
+      </a>
+      <nav class="main-nav">
+        <a href="/">{% t "nav_films" %}</a>
+        <a href="#">{% t "nav_polls" %}</a>
+        <a href="#">{% t "nav_feedback" %}</a>
+        <a href="#">{% t "nav_private" %}</a>
+        <a href="#">{% t "nav_replies" %}</a>
+      </nav>
+      <div class="header-actions">
+        <div class="lang-switch">
+          {% for code, name in languages.items %}
+            <a href="{% url 'set_language' code %}?next={{ request.get_full_path|urlencode }}"
+               class="{% if code == lang %}active{% endif %}" title="{{ name }}">{{ code|upper }}</a>
+          {% endfor %}
+        </div>
+        <a href="#" class="btn btn-outline btn-small">{% t "staff_login" %}</a>
+      </div>
+    </div>
+    <div class="film-strip"></div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="film-strip on-dark"></div>
+    <div class="footer-inner">
+      <div class="footer-name gold-text">Ciné du Liban</div>
+      <div class="footer-ar gold-text">سينما لبنان</div>
+      <div class="footer-tagline">{% t "tagline" %}</div>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
