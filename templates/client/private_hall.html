@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% t "nav_private" %} – {% t "site_name" %}{% endblock %}
+{% block content %}
+  <div class="eyebrow">{% t "site_name" %}</div>
+  <h1>{% t "ph_title" %}</h1>
+  <p class="muted">{% t "ph_intro" %}</p>
+
+  {% for e in errors %}<div class="alert alert-error">{{ e }}</div>{% endfor %}
+
+  <div class="dash-grid">
+    <form method="post" class="card gold-top" onsubmit="this.querySelector('button').disabled = true;">
+      {% csrf_token %}
+      <div class="form-row">
+        <div><label>{% t "ph_date" %}</label><input type="date" name="date" min="{{ tomorrow|date:'Y-m-d' }}" value="{{ data.date }}" required></div>
+        <div><label>{% t "ph_hall_type" %}</label>
+          <select name="hall_type" required>
+            <option value="STANDARD" {% if data.hall_type == "STANDARD" %}selected{% endif %}>{% t "hall_standard" %}</option>
+            <option value="IMMERSIVE" {% if data.hall_type == "IMMERSIVE" %}selected{% endif %}>{% t "hall_immersive" %}</option>
+          </select></div>
+      </div>
+      <div class="form-row">
+        <div><label>{% t "ph_from" %}</label><input type="time" name="start_time" value="{{ data.start_time }}" required></div>
+        <div><label>{% t "ph_to" %}</label><input type="time" name="end_time" value="{{ data.end_time }}" required></div>
+        <div><label>{% t "ph_guests" %}</label><input type="number" name="guests" min="1" max="{{ max_guests }}" value="{{ data.guests }}" required></div>
+      </div>
+      <label>{% t "ph_purpose" %}</label>
+      <textarea name="purpose" rows="3" required>{{ data.purpose }}</textarea>
+      <button type="submit" class="btn btn-gold btn-block">{% t "ph_send" %}</button>
+    </form>
+
+    <div class="card">
+      <h3>{% t "ph_my_requests" %}</h3>
+      {% for r in my_requests %}
+        <a class="ph-request" href="{% url 'client:private_thread' r.id %}">
+          <span dir="ltr">{{ r.date|date:"d/m/Y" }} · {{ r.start_time|time:"H:i" }}–{{ r.end_time|time:"H:i" }}{% if r.end_time <= r.start_time %} (+1){% endif %}</span>
+          <span class="badge ph-{{ r.status|lower }}">{% t "ph_status_"|add:r.status|lower %}</span>
+        </a>
+      {% empty %}
+        <p class="muted">{% t "ph_none" %}</p>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

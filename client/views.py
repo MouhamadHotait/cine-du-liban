@@ -104,3 +104,86 @@ def pay(request, token):
         reserve_cash(request, booking)
         return redirect(reverse("ticket", args=[token]) + "?new=1")
     return start_card_payment(request, booking)
+    # ---------- Private hall reservations + chat (FRC17–FRC19) ----------
+
+from datetime import date as date_cls
+from datetime import datetime
+
+from core.models import Message, PrivateReservation
+
+from .private_hall import MAX_GUESTS, purge_old_threads
+
+
+@otp_required
+def private_hall(request):
+    client = get_verified_client(request)
+    lang = get_lang(request)
+    errors, data = [], {}
+
+    if request.method == "POST":
+        data = {k: request.POST.get(k, "").strip() for k in
+                ["date", "start_time", "end_time", "hall_type", "guests", "purpose"]}
+        if not all(data.values()):
+            errors.append("ph_err_missing")
+        else:
+            try:
+                day = date_cls.fromisoformat(data["date"])
+                start = datetime.strptime(data["start_time"], "%H:%M").time()
+                end = datetime.strptime(data["end_time"], "%H:%M").time()
+                guests = int(data["guests"])
+            except ValueError:
+                errors.append("ph_err_missing")
+            else:
+                if day <= timezone.localdate():
+                    errors.append("ph_err_date")
+                                # An end time earlier than the start time means the event ends after midnight
+                start_min = start.hour * 60 + start.minute
+                end_min = end.hour * 60 + end.minute
+                length = (end_min - start_min) % (24 * 60)
+                if not 30 <= length <= 12 * 60:
+                    errors.append("ph_err_time")
+                if not 1 <= guests <= MAX_GUESTS:
+                    errors.append("ph_err_guests")
+                if data["hall_type"] not in ("STANDARD", "IMMERSIVE"):
+                    errors.append("ph_err_missing")
+        if not errors:
+            reservation = PrivateReservation.objects.create(
+                client=client, date=day, start_time=start, end_time=end,
+                hall_type=data["hall_type"], guests=guests, purpose=data["purpose"])
+            return redirect(reverse("client:private_thread", args=[reservation.id]) + "?new=1")
+
+    purge_old_threads()
+    return render(request, "client/private_hall.html", {
+        "errors": [translate(e, lang).replace("{n}", str(MAX_GUESTS)) for e in dict.fromkeys(errors)],
+        "data": data,
+        "max_guests": MAX_GUESTS,
+        "tomorrow": timezone.localdate() + timezone.timedelta(days=1),
+        "my_requests": PrivateReservation.objects.filter(client=client).order_by("-date"),
+    })
+
+
+@otp_required
+def private_thread(request, reservation_id):
+    purge_old_threads()
+    reservation = PrivateReservation.objects.filter(id=reservation_id).select_related("client", "hall").first()
+    if reservation is None:
+        raise Http404
+    if reservation.client_id != get_verified_client(request).id:
+        return render(request, "client/private_thread.html", {"wrong_contact": True}, status=403)
+
+    cinema_has_written = reservation.messages.filter(sender="ADMIN").exists()
+    if request.method == "POST" and cinema_has_written:
+        text = request.POST.get("text", "").strip()
+        if text:
+            Message.objects.create(reservation=reservation, sender="CLIENT", text=text[:2000])
+            if reservation.status == "NEW":
+                reservation.status = "DISCUSSION"
+                reservation.save(update_fields=["status"])
+        return redirect("client:private_thread", reservation_id=reservation.id)
+
+    return render(request, "client/private_thread.html", {
+        "reservation": reservation,
+        "messages_list": reservation.messages.order_by("time"),
+        "can_write": cinema_has_written and reservation.status not in ("APPROVED", "REJECTED"),
+        "is_new": request.GET.get("new") == "1",
+    })

@@ -10,4 +10,7 @@ urlpatterns = [
     path("book/<int:showing_id>/hold/", views.hold, name="hold"),
     path("checkout/<str:token>/", views.checkout, name="checkout"),
     path("checkout/<str:token>/pay/", views.pay, name="pay"),
+    # Private hall (Mohamad Zaiter)
+    path("private-hall/", views.private_hall, name="private_hall"),
+    path("private-hall/<int:reservation_id>/", views.private_thread, name="private_thread"),
 ]

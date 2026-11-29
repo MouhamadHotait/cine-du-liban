@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% t "ph_thread" %} – {% t "site_name" %}{% endblock %}
+{% block content %}
+  <div class="checkout">
+    {% if wrong_contact %}
+      <div class="alert alert-error">{% t "ph_wrong_contact" %}</div>
+      <a href="{% url 'client:private_hall' %}" class="btn btn-primary">{% t "nav_private" %}</a>
+    {% else %}
+      {% if is_new %}<div class="alert alert-success">{% t "ph_sent" %}</div>{% endif %}
+      <div class="eyebrow">{% t "ph_thread" %}</div>
+      <h1>{% t "nav_private" %}</h1>
+      <div class="card gold-top">
+        <dl class="ticket-facts">
+          <div><dt>{% t "ph_date" %}</dt><dd dir="ltr">{{ reservation.date|date:"d/m/Y" }}</dd></div>
+          <div><dt>{% t "ph_from" %} – {% t "ph_to" %}</dt><dd dir="ltr">{{ reservation.start_time|time:"H:i" }}–{{ reservation.end_time|time:"H:i" }}{% if reservation.end_time <= reservation.start_time %} <small>({% t "ph_next_day" %})</small>{% endif %}</dd></div>
+          <div><dt>{% t "ph_guests" %}</dt><dd>{{ reservation.guests }}</dd></div>
+          <div><dt>{% t "ph_status" %}</dt><dd><span class="badge ph-{{ reservation.status|lower }}">{% t "ph_status_"|add:reservation.status|lower %}</span></dd></div>
+        </dl>
+        <p class="muted">{{ reservation.purpose }}</p>
+        {% if reservation.hall %}<p><strong>{{ reservation.hall.name }}</strong></p>{% endif %}
+      </div>
+
+      <div class="chat card">
+        {% for m in messages_list %}
+          <div class="bubble {% if m.sender == 'CLIENT' %}mine{% else %}theirs{% endif %}">
+            <div class="bubble-who">{% if m.sender == "CLIENT" %}{% t "ph_you" %}{% else %}{% t "site_name" %}{% endif %}</div>
+            <div>{{ m.text|linebreaksbr }}</div>
+            <div class="bubble-time" dir="ltr">{{ m.time|date:"d/m H:i" }}</div>
+          </div>
+        {% empty %}
+          <p class="muted">{% t "ph_wait_first" %}</p>
+        {% endfor %}
+      </div>
+
+      {% if can_write %}
+        <form method="post" class="chat-form" onsubmit="this.querySelector('button').disabled = true;">
+          {% csrf_token %}
+          <textarea name="text" rows="2" required placeholder="{% t 'ph_write' %}"></textarea>
+          <button type="submit" class="btn btn-primary">{% t "ph_send_message" %}</button>
+        </form>
+      {% endif %}
+      <p class="login-back"><a href="">{% t "ph_refresh" %}</a> · <a href="{% url 'client:private_hall' %}">{% t "ph_my_requests" %}</a></p>
+    {% endif %}
+  </div>
+{% endblock %}
