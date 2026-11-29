@@ -494,3 +494,19 @@ html[dir="rtl"] .ticket-facts dt { font-family: var(--font-ar); letter-spacing: 
   .seat-row { gap: 4px; }
   .pay-options { grid-template-columns: 1fr; }
 }
+/* ---------- Private hall + chat (Mohamad Zaiter) ---------- */
+.ph-request { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.7rem 0; border-bottom: 1px solid var(--line); color: var(--text); }
+.ph-request:last-child { border-bottom: none; }
+.badge.ph-new { background: #fbf5e1; color: #6b5310; }
+.badge.ph-discussion { background: var(--cream); color: var(--burgundy); }
+.badge.ph-approved { background: #e7f4ea; color: #24572f; }
+.badge.ph-rejected { background: #fbeef0; color: var(--burgundy-dark); }
+.chat { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.bubble { max-width: 80%; padding: 0.7rem 0.9rem; border-radius: 14px; line-height: 1.5; }
+.bubble.theirs { align-self: flex-start; background: var(--cream); border-end-start-radius: 4px; }
+.bubble.mine { align-self: flex-end; background: var(--burgundy); color: var(--ivory); border-end-end-radius: 4px; }
+.bubble-who { font-size: 0.72rem; font-weight: 600; opacity: 0.75; margin-bottom: 0.2rem; }
+.bubble-time { font-size: 0.7rem; opacity: 0.65; margin-top: 0.3rem; text-align: end; }
+.chat-form { display: flex; gap: 0.75rem; margin-top: 1rem; align-items: flex-end; }
+.chat-form textarea { flex: 1; }

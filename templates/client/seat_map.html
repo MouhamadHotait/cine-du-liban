@@ -51,7 +51,7 @@
 {% block scripts %}
 <script>
   (function () {
-    const max = {{ max_seats }};
+    const max = parseInt("{{ max_seats }}", 10);
     const chosen = new Map();
     const list = document.getElementById("seat-list");
     const total = document.getElementById("seat-total");
