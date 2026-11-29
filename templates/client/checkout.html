@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% t "checkout_title" %} – {% t "site_name" %}{% endblock %}
+{% block content %}
+  <div class="checkout">
+    <div class="eyebrow">{% t "checkout_title" %}</div>
+    <h1>{% local booking.showing.film "title" %}</h1>
+    <p class="muted">{{ booking.showing.hall.name }} · <span dir="ltr">{{ booking.showing.start_time|date:"d/m/Y · H:i" }}</span></p>
+
+    {% if expired %}
+      <div class="alert alert-error">{% t "hold_expired" %}</div>
+      <a href="{% url 'client:seats' booking.showing.id %}" class="btn btn-primary">{% t "choose_again" %}</a>
+    {% else %}
+      <div class="hold-timer" id="timer" data-seconds="{{ seconds_left }}">
+        {% t "seats_held_for" %} <strong dir="ltr" id="timer-value">--:--</strong>
+      </div>
+
+      <div class="card gold-top">
+        <table>
+          <tr><th>{% t "ticket_seat" %}</th><th>{% t "seat_type" %}</th><th>{% t "price" %}</th></tr>
+          {% for line in summary.lines %}
+            <tr>
+              <td dir="ltr"><strong>{{ line.seat }}</strong></td>
+              <td>{{ line.type }}</td>
+              <td dir="ltr">{% if line.free %}<span class="badge gold">{% t "ticket_free" %}</span>{% else %}${{ line.price }}{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </table>
+        <div class="booking-total checkout-total">{% t "total" %}: <span dir="ltr">${{ summary.total }}</span></div>
+      </div>
+
+      <div class="pay-options">
+        <form method="post" action="{% url 'client:pay' token %}" onsubmit="this.querySelector('button').disabled = true;">
+          {% csrf_token %}
+          <input type="hidden" name="method" value="card">
+          <button type="submit" class="btn btn-gold btn-block">{% t "pay_card" %}</button>
+        </form>
+        <form method="post" action="{% url 'client:pay' token %}" onsubmit="this.querySelector('button').disabled = true;">
+          {% csrf_token %}
+          <input type="hidden" name="method" value="cash">
+          <button type="submit" class="btn btn-outline btn-block">{% t "pay_cash" %}</button>
+          <p class="muted cash-note">{% t "ticket_unpaid" %}</p>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const timer = document.getElementById("timer");
+    if (!timer) return;
+    let left = parseInt(timer.dataset.seconds, 10);
+    const out = document.getElementById("timer-value");
+    function tick() {
+      if (left <= 0) { window.location.reload(); return; }
+      out.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+      if (left <= 60) timer.classList.add("urgent");
+      left -= 1;
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
+{% endblock %}

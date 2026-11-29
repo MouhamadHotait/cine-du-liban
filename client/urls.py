@@ -4,7 +4,10 @@ from . import views
 
 app_name = "client"
 
-# Client portal pages (Reina, Mohamad Zaiter). Add one path per page, e.g.:
-#   path("films/<int:film_id>/", views.film_detail, name="film_detail"),
 urlpatterns = [
+    # Booking (Mohamad Zaiter)
+    path("book/<int:showing_id>/", views.seat_select, name="seats"),
+    path("book/<int:showing_id>/hold/", views.hold, name="hold"),
+    path("checkout/<str:token>/", views.checkout, name="checkout"),
+    path("checkout/<str:token>/pay/", views.pay, name="pay"),
 ]
