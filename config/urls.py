@@ -7,6 +7,7 @@ urlpatterns = [
     # Client portal
     path("", core_views.home, name="home"),
     path("lang/<str:code>/", core_views.set_language, name="set_language"),
+    path("verify/", core_views.verify, name="verify"),
     path("", include("client.urls")),
 
     # Staff / administrator login

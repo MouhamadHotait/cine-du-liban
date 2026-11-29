@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% t "otp_title" %} – {% t "site_name" %}{% endblock %}
+{% block content %}
+  <div class="login-wrap">
+    <div class="card gold-top">
+      <div class="eyebrow">{% t "site_name" %}</div>
+      <h1 class="login-title">{% t "otp_title" %}</h1>
+
+      {% if notice %}<div class="alert alert-success">{{ notice }}</div>{% endif %}
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      {% if demo_code %}
+        <div class="otp-demo">{% t "otp_demo_code" %}: <strong dir="ltr">{{ demo_code }}</strong></div>
+      {% endif %}
+
+      {% if not pending %}
+        {# Step 1: phone or email #}
+        <p class="muted">{% t "otp_intro" %}</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="send">
+          <input type="hidden" name="next" value="{{ next }}">
+          <label for="contact">{% t "otp_contact_label" %}</label>
+          <input id="contact" name="contact" dir="ltr" autocomplete="email" required autofocus>
+          <button type="submit" class="btn btn-primary btn-block">{% t "otp_send" %}</button>
+        </form>
+      {% else %}
+        {# Step 2: the 6-digit code #}
+        <p class="muted">{% t "otp_code_sent_to" %} <strong dir="ltr">{{ pending.contact }}</strong></p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="check">
+          <input type="hidden" name="next" value="{{ next }}">
+          <label for="code">{% t "otp_code_label" %}</label>
+          <input id="code" name="code" class="otp-input" dir="ltr" inputmode="numeric" pattern="[0-9]{6}"
+                 maxlength="6" autocomplete="one-time-code" required autofocus>
+          <p class="muted otp-note">{% t "otp_valid_note" %}</p>
+          <button type="submit" class="btn btn-primary btn-block">{% t "otp_verify" %}</button>
+        </form>
+        <form method="post" class="otp-links">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <input type="hidden" name="contact" value="{{ pending.contact }}">
+          <button type="submit" name="action" value="send" class="link-button">{% t "otp_resend" %}</button>
+          <button type="submit" name="action" value="restart" class="link-button">{% t "otp_change" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
