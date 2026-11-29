@@ -1,0 +1,6 @@
+{% extends "staff/base_staff.html" %}
+{% block content %}
+  <div class="eyebrow">Staff Portal</div>
+  <h1>Hello, {{ request.staff.name }}</h1>
+  <p class="muted">Role: {{ request.staff.get_role_display }}</p>
+{% endblock %}

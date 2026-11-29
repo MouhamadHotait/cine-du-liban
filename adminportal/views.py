@@ -1,3 +1,8 @@
 from django.shortcuts import render
 
-# Create your views here.
+from core.auth import admin_required
+
+
+@admin_required
+def dashboard(request):
+    return render(request, "adminportal/dashboard.html")

@@ -1,0 +1,13 @@
+{% extends "portal_base.html" %}
+{% block portal_name %}Staff{% endblock %}
+{% block portal_label %}Staff Portal{% endblock %}
+{% block nav %}
+  {# Each role only sees its own tools (NFR8) #}
+  <a href="{% url 'staff:dashboard' %}">Dashboard</a>
+  {% if request.staff.role == "CASHIER" %}<a href="#">Cash collection</a>{% endif %}
+  {% if request.staff.role == "CHECKER" %}<a href="#">Scan tickets</a>{% endif %}
+  {% if request.staff.role == "PROJECTIONIST" %}<a href="#">Today's showings</a>{% endif %}
+  {% if request.staff.role == "CLEANER" %}<a href="#">Cleaning windows</a>{% endif %}
+  <a href="#">My hours</a>
+  <a href="#">Requests</a>
+{% endblock %}
