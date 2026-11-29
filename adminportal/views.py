@@ -103,3 +103,42 @@ def showing_cancel(request, showing_id):
     messages.success(request, f"Showing cancelled. {notified} ticket holder(s) were notified; "
                               "card payments were refunded.")
     return redirect("adminportal:schedule")
+    # ---------- Ticket prices (FRA5) ----------
+
+from decimal import Decimal, InvalidOperation
+
+from core.models import Price, Seat
+
+
+@admin_required
+def prices(request):
+    rows = []
+    for hall_type, hall_label in Hall.TYPES:
+        for seat_type, seat_label in Seat.TYPES:
+            price, _ = Price.objects.get_or_create(hall_type=hall_type, seat_type=seat_type,
+                                                   defaults={"amount": Decimal("10")})
+            rows.append({"price": price, "hall": hall_label, "seat": seat_label, "error": None,
+                         "value": price.amount})
+
+    if request.method == "POST":
+        valid = True
+        for row in rows:
+            raw = request.POST.get(f"price_{row['price'].id}", "").strip()
+            row["value"] = raw
+            try:
+                amount = Decimal(raw)
+                if amount <= 0 or amount != amount.quantize(Decimal("0.01")):
+                    raise InvalidOperation
+                row["amount"] = amount
+            except (InvalidOperation, ValueError):
+                row["error"] = "Enter a positive amount, e.g. 12 or 12.50"
+                valid = False
+        if valid:
+            for row in rows:
+                row["price"].amount = row["amount"]
+                row["price"].save(update_fields=["amount"])
+            messages.success(request, "Prices saved. Tickets already sold keep the price they were paid.")
+            return redirect("adminportal:prices")
+        messages.error(request, "Some prices are not valid. Nothing was saved.")
+
+    return render(request, "adminportal/prices.html", {"rows": rows})

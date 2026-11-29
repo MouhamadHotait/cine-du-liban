@@ -444,3 +444,4 @@ html[dir="rtl"] .ticket-facts dt { font-family: var(--font-ar); letter-spacing: 
 .btn-danger:hover { background: var(--burgundy); color: var(--ivory); }
 @media (max-width: 800px) { .form-grid { grid-template-columns: 1fr; } }
 .slot-list { padding-inline-start: 1.1rem; margin: 0 0 1rem; line-height: 1.9; }
+.price-input { max-width: 140px; }
