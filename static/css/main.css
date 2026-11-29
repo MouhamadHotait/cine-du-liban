@@ -1,0 +1,296 @@
+/* ==========================================================
+   Ciné du Liban – theme
+   Colours and type taken from the primary logo:
+   burgundy wordmark, gold gradient, film-strip motif,
+   wide letter-spaced tagline.
+   ========================================================== */
+
+:root {
+  /* Burgundy (logo wordmark) */
+  --burgundy: #6b1a2c;
+  --burgundy-dark: #4a1120;
+  --burgundy-light: #8a2a3e;
+  --wine: #2a0a12;            /* deep background for dark sections */
+
+  /* Gold (logo gradient, dark -> light -> dark) */
+  --gold-dark: #8a6420;
+  --gold: #c9a24a;
+  --gold-light: #f2e3a0;
+  --gold-gradient: linear-gradient(90deg, #8a6420 0%, #c9a24a 25%, #f2e3a0 50%, #c9a24a 75%, #8a6420 100%);
+  --gold-gradient-soft: linear-gradient(135deg, #b8913a 0%, #f2e3a0 50%, #c9a24a 100%);
+
+  /* Neutrals */
+  --ivory: #faf6ee;
+  --cream: #f1e8d6;
+  --line: #e6d9bf;
+  --text: #2b1a1f;
+  --muted: #7d6b6f;
+  --white: #ffffff;
+
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(42, 10, 18, 0.08);
+  --shadow-strong: 0 18px 45px rgba(42, 10, 18, 0.18);
+
+  --font-head: "Poppins", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-ar: "Tajawal", "Cairo", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[dir="rtl"] body,
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] h4,
+html[dir="rtl"] .btn, html[dir="rtl"] .main-nav a, html[dir="rtl"] .eyebrow,
+html[dir="rtl"] label, html[dir="rtl"] th, html[dir="rtl"] .badge {
+  font-family: var(--font-ar);
+  letter-spacing: 0;          /* Arabic letters must not be spaced apart */
+}
+html[dir="rtl"] .main-nav a { font-size: 0.95rem; font-weight: 500; }
+html[dir="rtl"] .eyebrow { font-size: 0.9rem; }
+
+a { color: var(--burgundy); text-decoration: none; }
+a:hover { color: var(--gold-dark); }
+img { max-width: 100%; display: block; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-head);
+  color: var(--burgundy);
+  line-height: 1.2;
+  margin-block: 0 0.75rem;
+}
+h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 600; letter-spacing: 0.04em; }
+h2 { font-size: 1.6rem; font-weight: 600; letter-spacing: 0.03em; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+
+/* ---------- Film strip (gold band with perforations, as in the logo) ---------- */
+.film-strip {
+  height: 14px;
+  background:
+    repeating-linear-gradient(90deg, var(--ivory) 0 6px, transparent 6px 14px) 4px 3px / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--ivory) 0 6px, transparent 6px 14px) 4px 8px / 100% 3px no-repeat,
+    var(--gold-gradient);
+}
+.film-strip.on-dark {
+  background:
+    repeating-linear-gradient(90deg, var(--burgundy-light) 0 6px, transparent 6px 14px) 4px 3px / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--burgundy-light) 0 6px, transparent 6px 14px) 4px 8px / 100% 3px no-repeat,
+    var(--gold-gradient);
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(250, 246, 238, 0.96);
+  backdrop-filter: blur(6px);
+}
+.header-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  padding: 0.9rem 1.5rem;
+}
+.brand { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+.brand img { height: 46px; width: auto; }
+.brand img.brand-mark { height: 44px; }
+.brand-ar {
+  font-family: var(--font-ar); font-weight: 700; font-size: 1.75rem;
+  color: var(--burgundy); line-height: 1; white-space: nowrap;
+}
+
+.main-nav { display: flex; gap: 1.6rem; flex-wrap: nowrap; }
+.main-nav a {
+  font-family: var(--font-head);
+  font-size: 0.76rem; font-weight: 500; white-space: nowrap;
+  text-transform: uppercase; letter-spacing: 0.18em;
+  color: var(--burgundy);
+  padding-block: 0.3rem;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s, color 0.2s;
+}
+.main-nav a:hover, .main-nav a.active { border-bottom-color: var(--gold); color: var(--burgundy-dark); }
+
+.header-actions { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
+.header-actions .btn { white-space: nowrap; }
+.lang-switch {
+  display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--white);
+}
+.lang-switch a {
+  font-family: var(--font-head); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+  padding: 0.25rem 0.65rem; border-radius: 999px; color: var(--muted);
+}
+.lang-switch a.active { background: var(--gold-gradient-soft); color: var(--burgundy-dark); }
+
+/* ---------- Layout ---------- */
+.container { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; min-height: 65vh; }
+.section { margin-block: 3rem; }
+.section-title { text-align: center; margin-bottom: 2rem; }
+.section-title h2 { text-transform: uppercase; letter-spacing: 0.2em; font-size: 1.35rem; }
+.section-title .film-strip { width: 140px; margin: 0.6rem auto 0; border-radius: 2px; }
+.eyebrow {
+  font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.3em;
+  font-size: 0.72rem; color: var(--gold-dark); margin-bottom: 0.5rem;
+}
+
+/* ---------- Hero (dark wine with a gold spotlight) ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  border-radius: var(--radius);
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+  background:
+    radial-gradient(ellipse 60% 80% at 15% 0%, rgba(242, 227, 160, 0.28), transparent 60%),
+    radial-gradient(ellipse 50% 60% at 90% 100%, rgba(201, 162, 74, 0.18), transparent 60%),
+    linear-gradient(160deg, var(--burgundy) 0%, var(--wine) 100%);
+  color: var(--ivory);
+  box-shadow: var(--shadow-strong);
+}
+.hero h1 { color: var(--gold-light); text-transform: uppercase; letter-spacing: 0.12em; }
+.hero p { color: #e9dccd; max-width: 560px; font-size: 1.05rem; }
+.hero .eyebrow { color: var(--gold); }
+
+.gold-text {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.card.gold-top::before {
+  content: ""; position: absolute; inset-inline: 0; top: 0; height: 4px;
+  border-radius: var(--radius) var(--radius) 0 0; background: var(--gold-gradient);
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.75rem; }
+
+/* Film card: poster + info, for the film lists */
+.film-card {
+  background: var(--white); border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--line); box-shadow: var(--shadow);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.film-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-strong); }
+.film-card .poster {
+  aspect-ratio: 2 / 3; width: 100%; object-fit: cover;
+  background: linear-gradient(160deg, var(--burgundy), var(--wine));
+}
+.poster-placeholder {
+  display: flex; align-items: center; justify-content: center; padding: 1.5rem; text-align: center;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(242, 227, 160, 0.22), transparent 70%),
+    linear-gradient(160deg, var(--burgundy), var(--burgundy-dark));
+}
+.poster-placeholder span {
+  font-family: var(--font-head); font-weight: 600; font-size: 1.3rem;
+  text-transform: uppercase; letter-spacing: 0.14em; line-height: 1.4;
+  background: var(--gold-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html[dir="rtl"] .poster-placeholder span { font-family: var(--font-ar); letter-spacing: 0; font-size: 1.6rem; }
+.film-card .info { padding: 1rem 1.1rem 1.25rem; }
+.film-card h3 { margin-bottom: 0.25rem; }
+.film-card .meta { font-size: 0.85rem; color: var(--muted); }
+
+.badge {
+  display: inline-block; font-family: var(--font-head);
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0.2rem 0.6rem; border-radius: 999px;
+  background: var(--cream); color: var(--burgundy);
+}
+.badge.gold { background: var(--gold-gradient-soft); color: var(--burgundy-dark); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  font-family: var(--font-head); font-size: 0.8rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.16em;
+  padding: 0.8rem 1.6rem; border-radius: 999px; border: none; cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--burgundy); color: var(--ivory); }
+.btn-primary:hover { background: var(--burgundy-dark); color: var(--gold-light); }
+.btn-gold { background: var(--gold-gradient-soft); color: var(--burgundy-dark); box-shadow: 0 6px 18px rgba(201, 162, 74, 0.35); }
+.btn-gold:hover { color: var(--wine); }
+.btn-outline { background: transparent; color: var(--burgundy); border: 1.5px solid var(--burgundy); padding: 0.6rem 1.2rem; }
+.btn-outline:hover { background: var(--burgundy); color: var(--ivory); }
+.btn-small { padding: 0.45rem 1rem; font-size: 0.7rem; }
+
+/* ---------- Forms ---------- */
+label {
+  display: block; margin-block: 1rem 0.35rem;
+  font-family: var(--font-head); font-size: 0.75rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.14em; color: var(--burgundy);
+}
+input, select, textarea {
+  width: 100%; padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--white);
+  font-family: inherit; font-size: 1rem; color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.2);
+}
+
+/* ---------- Tables (admin / staff lists) ---------- */
+table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; }
+th {
+  text-align: start; background: var(--burgundy); color: var(--gold-light);
+  font-family: var(--font-head); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 0.8rem 1rem;
+}
+td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+
+/* ---------- Messages ---------- */
+.alert { padding: 0.9rem 1.1rem; border-radius: 10px; margin-bottom: 1.25rem; border-inline-start: 4px solid; }
+.alert-success { background: #eef6ee; color: #24572f; border-color: #3b8a4b; }
+.alert-error   { background: #fbeef0; color: var(--burgundy-dark); border-color: var(--burgundy); }
+.alert-info, .alert-warning { background: #fbf5e1; color: #6b5310; border-color: var(--gold); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  background:
+    radial-gradient(ellipse 50% 90% at 50% 0%, rgba(242, 227, 160, 0.10), transparent 70%),
+    linear-gradient(180deg, var(--burgundy-light) 0%, var(--burgundy) 100%);
+  color: #f1e2d2; text-align: center;
+}
+.footer-inner { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.footer-name { font-family: var(--font-head); font-size: 1.2rem; letter-spacing: 0.3em; text-transform: uppercase; }
+.footer-ar { font-family: var(--font-ar); font-size: 1.3rem; margin-top: 0.2rem; }
+.footer-tagline {
+  font-family: var(--font-head); font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase;
+  color: #e3cfb9; margin-top: 0.9rem;
+}
+html[dir="rtl"] .footer-tagline { letter-spacing: 0; font-family: var(--font-ar); font-size: 0.9rem; }
+
+/* ---------- Medium screens: tighten the header so it never wraps ---------- */
+@media (max-width: 1250px) {
+  .header-inner { gap: 1rem; }
+  .main-nav { gap: 1.1rem; }
+  .main-nav a { letter-spacing: 0.12em; font-size: 0.72rem; }
+  .brand img { height: 40px; }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .header-inner { flex-wrap: wrap; padding: 0.75rem 1rem; }
+  .brand img { height: 36px; }
+  .main-nav { order: 3; width: 100%; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+  .main-nav a { font-size: 0.66rem; letter-spacing: 0.12em; }
+  .container { padding: 1.75rem 1rem 3rem; }
+}
