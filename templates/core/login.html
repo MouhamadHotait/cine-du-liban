@@ -1,0 +1,23 @@
+{% extends "portal_base.html" %}
+{% block title %}Staff login – Ciné du Liban{% endblock %}
+{% block portal_label %}Staff &amp; Administration{% endblock %}
+{% block content %}
+  <div class="login-wrap">
+    <div class="card gold-top">
+      <div class="eyebrow">Ciné du Liban</div>
+      <h1 class="login-title">Log in</h1>
+      <p class="muted">Use the username and password given to you by the administrator.</p>
+      {% if notice %}<div class="alert alert-success">{{ notice }}</div>{% endif %}
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <label for="username">Username</label>
+        <input id="username" name="username" value="{{ username }}" autocomplete="username" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+      <p class="login-back"><a href="/">← Back to the cinema website</a></p>
+    </div>
+  </div>
+{% endblock %}

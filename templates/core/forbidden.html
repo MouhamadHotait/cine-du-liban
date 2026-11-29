@@ -1,0 +1,15 @@
+{% extends "portal_base.html" %}
+{% block title %}Access denied – Ciné du Liban{% endblock %}
+{% block content %}
+  <div class="login-wrap">
+    <div class="card gold-top">
+      <h1 class="login-title">Access denied</h1>
+      <p>Your role ({{ staff.get_role_display }}) cannot open this page.</p>
+      {% if staff.role == "ADMIN" %}
+        <a href="{% url 'adminportal:dashboard' %}" class="btn btn-primary">Back to the Administration Portal</a>
+      {% else %}
+        <a href="{% url 'staff:dashboard' %}" class="btn btn-primary">Back to the Staff Portal</a>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

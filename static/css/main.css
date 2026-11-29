@@ -294,3 +294,22 @@ html[dir="rtl"] .footer-tagline { letter-spacing: 0; font-family: var(--font-ar)
   .main-nav a { font-size: 0.66rem; letter-spacing: 0.12em; }
   .container { padding: 1.75rem 1rem 3rem; }
 }
+
+/* ---------- Administration & Staff portals (English only) ---------- */
+.portal-label {
+  font-family: var(--font-head); font-size: 0.68rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.2em; color: var(--gold-dark);
+  border-inline-start: 1px solid var(--line); padding-inline-start: 0.75rem; white-space: nowrap;
+}
+.portal .main-nav { flex-wrap: wrap; gap: 0.4rem 1.1rem; }
+.portal .main-nav a { font-size: 0.7rem; letter-spacing: 0.12em; }
+.user-chip { display: flex; flex-direction: column; line-height: 1.2; text-align: end; }
+.user-chip strong { color: var(--burgundy); font-size: 0.9rem; }
+.user-chip span { color: var(--muted); font-size: 0.75rem; }
+.header-actions form { margin: 0; }
+
+.login-wrap { max-width: 440px; margin: 2rem auto; }
+.login-title { text-transform: uppercase; letter-spacing: 0.12em; }
+.login-back { margin-top: 1.25rem; font-size: 0.9rem; }
+.btn-block { width: 100%; margin-top: 1.5rem; }
+.muted { color: var(--muted); }

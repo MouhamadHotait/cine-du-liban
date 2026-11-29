@@ -1,0 +1,15 @@
+{% extends "portal_base.html" %}
+{% block portal_name %}Administration{% endblock %}
+{% block portal_label %}Administration{% endblock %}
+{% block nav %}
+  {# Omar and Ibrahim: replace each "#" with {% url 'adminportal:page_name' %} once the page exists #}
+  <a href="{% url 'adminportal:dashboard' %}">Dashboard</a>
+  <a href="#">Films</a>
+  <a href="#">Scheduling</a>
+  <a href="#">Prices</a>
+  <a href="#">Staff</a>
+  <a href="#">Client messages</a>
+  <a href="#">Private halls</a>
+  <a href="#">Polls</a>
+  <a href="#">Reports</a>
+{% endblock %}

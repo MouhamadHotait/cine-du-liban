@@ -1,10 +1,22 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from core import views as core_views
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    # Client portal
     path("", core_views.home, name="home"),
     path("lang/<str:code>/", core_views.set_language, name="set_language"),
+    path("", include("client.urls")),
+
+    # Staff / administrator login
+    path("login/", core_views.staff_login, name="staff_login"),
+    path("logout/", core_views.staff_logout, name="staff_logout"),
+
+    # Administration portal and Staff portal
+    path("administration/", include("adminportal.urls")),
+    path("staff/", include("staff.urls")),
+
+    # Django's built-in database admin (developer tool only, not part of the system)
+    path("django-admin/", admin.site.urls),
 ]
