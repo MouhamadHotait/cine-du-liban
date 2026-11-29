@@ -133,6 +133,8 @@ def hold_seats(client, showing, seat_ids):
         Ticket.objects.bulk_create([
             Ticket(booking=booking, seat=seat, qr_code=secrets.token_urlsafe(24)) for seat in seats
         ])
+        from .payments import apply_loyalty  # FRC12: free Standard seat if earned
+        apply_loyalty(booking)
     return booking, None
 
 

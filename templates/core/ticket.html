@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% t "ticket_title" %} – {% t "site_name" %}{% endblock %}
+{% block content %}
+  <div class="ticket-page">
+    {% if is_new and booking.status != "CANCELLED" %}
+      <div class="alert alert-success">
+        {% t "ticket_success" %}{% if emailed %} {% t "ticket_emailed" %}{% endif %}
+      </div>
+    {% endif %}
+
+    <div class="section-title">
+      <h2>{% t "ticket_title" %}</h2>
+      <div class="film-strip"></div>
+    </div>
+
+    <div class="card gold-top ticket-head">
+      <h1>{% local booking.showing.film "title" %}</h1>
+      <dl class="ticket-facts">
+        <div><dt>{% t "ticket_number" %}</dt><dd dir="ltr">{{ number }}</dd></div>
+        <div><dt>{% t "ticket_hall" %}</dt><dd>{{ booking.showing.hall.name }}</dd></div>
+        <div><dt>{% t "ticket_when" %}</dt><dd dir="ltr">{{ booking.showing.start_time|date:"d/m/Y · H:i" }}</dd></div>
+      </dl>
+      {% if booking.status == "CANCELLED" %}
+        <div class="alert alert-error">{% t "ticket_cancelled" %}</div>
+      {% elif booking.status == "UNPAID" %}
+        <div class="alert alert-info">{% t "ticket_unpaid" %}</div>
+      {% endif %}
+    </div>
+
+    {% if booking.status != "CANCELLED" %}
+      <p class="muted ticket-hint">{% t "ticket_show_qr" %}</p>
+      <div class="grid">
+        {% for item in tickets %}
+          <div class="card ticket-card">
+            <div class="ticket-seat">{% t "ticket_seat" %} <strong dir="ltr">{{ item.ticket.seat.row }}{{ item.ticket.seat.number }}</strong></div>
+            <div class="ticket-qr">{{ item.qr|safe }}</div>
+            {% if item.ticket.free %}<span class="badge gold">{% t "ticket_free" %}</span>
+            {% elif booking.status == "PAID" %}<span class="badge">{% t "ticket_paid" %}</span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

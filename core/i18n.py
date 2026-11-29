@@ -113,6 +113,77 @@ TEXT = {
         "fr": "Si vous n'avez pas demandé ce code, vous pouvez ignorer cet e-mail.",
     },
 
+    # Tickets and payment (FRC8, FRC10)
+    "ticket_title": {"en": "Your tickets", "ar": "تذاكرك", "fr": "Vos billets"},
+    "ticket_number": {"en": "Ticket number", "ar": "رقم التذكرة", "fr": "Numéro de billet"},
+    "ticket_hall": {"en": "Hall", "ar": "القاعة", "fr": "Salle"},
+    "ticket_when": {"en": "Date and time", "ar": "التاريخ والوقت", "fr": "Date et heure"},
+    "ticket_seat": {"en": "Seat", "ar": "المقعد", "fr": "Place"},
+    "ticket_free": {"en": "Free – loyalty offer", "ar": "مجانية – عرض الولاء", "fr": "Gratuit – offre fidélité"},
+    "ticket_paid": {"en": "Paid", "ar": "مدفوعة", "fr": "Payé"},
+    "ticket_unpaid": {
+        "en": "Pay cash at the cinema counter. Unpaid reservations are cancelled 20 minutes before the showtime.",
+        "ar": "ادفع نقداً عند شباك السينما. تُلغى الحجوزات غير المدفوعة قبل 20 دقيقة من موعد العرض.",
+        "fr": "Payez en espèces au guichet du cinéma. Les réservations non payées sont annulées 20 minutes avant la séance.",
+    },
+    "ticket_cancelled": {"en": "This booking has been cancelled.", "ar": "تم إلغاء هذا الحجز.", "fr": "Cette réservation a été annulée."},
+    "ticket_success": {"en": "Booking confirmed!", "ar": "تم تأكيد الحجز!", "fr": "Réservation confirmée !"},
+    "ticket_emailed": {
+        "en": "We also emailed your tickets to you.",
+        "ar": "أرسلنا تذاكرك أيضاً إلى بريدك الإلكتروني.",
+        "fr": "Vos billets vous ont aussi été envoyés par e-mail.",
+    },
+    "ticket_show_qr": {
+        "en": "Show this QR code at the entrance.",
+        "ar": "أظهر رمز QR هذا عند المدخل.",
+        "fr": "Présentez ce code QR à l'entrée.",
+    },
+    "ticket_email_subject": {"en": "Your Ciné du Liban tickets", "ar": "تذاكرك من سينما لبنان", "fr": "Vos billets Ciné du Liban"},
+    "ticket_email_intro": {
+        "en": "Thank you for your booking. Your QR codes are attached – one per seat.",
+        "ar": "شكراً لحجزك. رموز QR مرفقة – رمز لكل مقعد.",
+        "fr": "Merci pour votre réservation. Vos codes QR sont joints – un par place.",
+    },
+    "ticket_email_link": {"en": "View your tickets online", "ar": "اعرض تذاكرك على الموقع", "fr": "Voir vos billets en ligne"},
+    "pay_failed_title": {"en": "Payment not completed", "ar": "لم تكتمل عملية الدفع", "fr": "Paiement non effectué"},
+    "pay_declined": {
+        "en": "The payment was declined or cancelled. Your seats are still held for a few minutes.",
+        "ar": "تم رفض الدفع أو إلغاؤه. مقاعدك ما زالت محجوزة لبضع دقائق.",
+        "fr": "Le paiement a été refusé ou annulé. Vos places restent réservées quelques minutes.",
+    },
+    "pay_expired": {
+        "en": "Your 10-minute seat hold has ended. Any amount charged has been refunded. Please choose your seats again.",
+        "ar": "انتهت مدة حجز المقاعد (10 دقائق). تم ردّ أي مبلغ تم دفعه. يرجى اختيار مقاعدك من جديد.",
+        "fr": "La réservation de 10 minutes de vos places a expiré. Tout montant débité a été remboursé. Veuillez choisir à nouveau vos places.",
+    },
+    "pay_bad": {
+        "en": "Something went wrong with the payment. Please try again.",
+        "ar": "حدث خطأ في عملية الدفع. يرجى المحاولة مرة أخرى.",
+        "fr": "Un problème est survenu lors du paiement. Veuillez réessayer.",
+    },
+    "pay_try_again": {"en": "Try again", "ar": "حاول مرة أخرى", "fr": "Réessayer"},
+    "back_home": {"en": "Back to films", "ar": "العودة إلى الأفلام", "fr": "Retour aux films"},
+    "cancel_email_subject": {
+        "en": "Your Ciné du Liban showing has been cancelled",
+        "ar": "تم إلغاء عرضك في سينما لبنان",
+        "fr": "Votre séance Ciné du Liban a été annulée",
+    },
+    "cancel_email_body": {
+        "en": "We're sorry: the following showing has been cancelled.",
+        "ar": "نعتذر منك: تم إلغاء العرض التالي.",
+        "fr": "Nous sommes désolés : la séance suivante a été annulée.",
+    },
+    "cancel_email_refund_card": {
+        "en": "Your card payment has been refunded.",
+        "ar": "تم ردّ المبلغ المدفوع بالبطاقة.",
+        "fr": "Votre paiement par carte a été remboursé.",
+    },
+    "cancel_email_refund_cash": {
+        "en": "Please visit the cinema counter to collect your cash refund.",
+        "ar": "يرجى زيارة شباك السينما لاسترداد المبلغ النقدي.",
+        "fr": "Veuillez passer au guichet du cinéma pour récupérer votre remboursement en espèces.",
+    },
+
     # Film genres (key = "genre_" + genre in lowercase)
     "genre_drama": {"en": "Drama", "ar": "دراما", "fr": "Drame"},
     "genre_comedy": {"en": "Comedy", "ar": "كوميديا", "fr": "Comédie"},
