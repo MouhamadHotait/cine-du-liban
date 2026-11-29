@@ -10,4 +10,6 @@ urlpatterns = [
     path("films/new/", views.film_edit, name="film_new"),
     path("films/<int:film_id>/edit/", views.film_edit, name="film_edit"),
     path("films/<int:film_id>/delete/", views.film_delete, name="film_delete"),
+    path("schedule/", views.schedule, name="schedule"),
+    path("schedule/<int:showing_id>/cancel/", views.showing_cancel, name="showing_cancel"),
 ]

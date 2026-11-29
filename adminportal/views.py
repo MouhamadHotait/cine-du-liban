@@ -1,12 +1,19 @@
+from datetime import date as date_cls
+from datetime import datetime
+
 from django.contrib import messages
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from core.auth import admin_required
-from core.models import Film
+from core.models import Film, Hall, Showing
+from core.payments import cancel_showing
 
+from . import scheduling
 from .forms import FilmForm
-
 
 @admin_required
 def dashboard(request):
@@ -45,3 +52,54 @@ def film_delete(request, film_id):
         film.delete()
         messages.success(request, f"“{film.title}” was removed.")
     return redirect("adminportal:films")
+    # ---------- Scheduling (FRA3, FRA4, FRA16) ----------
+
+@admin_required
+def schedule(request):
+    films = Film.objects.order_by("title")
+    halls = Hall.objects.order_by("name")
+    film = Film.objects.filter(id=request.GET.get("film")).first()
+    hall = Hall.objects.filter(id=request.GET.get("hall")).first()
+    try:
+        day = date_cls.fromisoformat(request.GET.get("date", ""))
+    except ValueError:
+        day = timezone.localdate()
+
+    context = {"films": films, "halls": halls, "film": film, "hall": hall, "day": day}
+    if film and hall:
+        context["existing"] = scheduling.showings_on(hall, day)
+        context["slots"] = scheduling.free_slots(hall, day, film)
+
+    if request.method == "POST" and film and hall:
+        try:
+            start_time = datetime.strptime(request.POST.get("start", ""), "%H:%M").time()
+            start = datetime.combine(day, start_time, tzinfo=timezone.get_current_timezone())
+        except ValueError:
+            start = None
+        if start is None:
+            messages.error(request, "Enter a start time.")
+        else:
+            with transaction.atomic():
+                Hall.objects.select_for_update().get(pk=hall.pk)   # one scheduling at a time per hall
+                error = scheduling.check_new_showing(hall, film, start)
+                if error is None:
+                    Showing.objects.create(film=film, hall=hall, start_time=start)
+            if error:
+                messages.error(request, error)
+            else:
+                messages.success(request, f"“{film.title}” scheduled in {hall.name} at {start:%H:%M}.")
+        return redirect(f"{reverse('adminportal:schedule')}?film={film.id}&hall={hall.id}&date={day}")
+
+    context["upcoming"] = (Showing.objects.filter(start_time__gte=timezone.now(), status="SCHEDULED")
+                           .select_related("film", "hall").order_by("start_time")[:60])
+    return render(request, "adminportal/schedule.html", context)
+
+
+@admin_required
+@require_POST
+def showing_cancel(request, showing_id):
+    showing = get_object_or_404(Showing, id=showing_id, status="SCHEDULED")
+    notified = cancel_showing(request, showing)
+    messages.success(request, f"Showing cancelled. {notified} ticket holder(s) were notified; "
+                              "card payments were refunded.")
+    return redirect("adminportal:schedule")
