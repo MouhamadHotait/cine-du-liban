@@ -1,13 +1,14 @@
-{% load cinema %}<a class="film-card-link" href="{% url 'client:film_detail' film.id %}"><article class="film-card">
+{% load cinema %}<article class="film-card">
   {% if film.poster %}
-    <img class="poster" src="{{ film.poster }}" alt="{% local film 'title' %}">
+  <img class="poster" src="{{ film.poster }}" alt="{% local film 'title' %}">
   {% else %}
-    <div class="poster poster-placeholder"><span>{% local film "title" %}</span></div>
+  <div class="poster poster-placeholder"><span>{% local film "title" %}</span></div>
   {% endif %}
   <div class="info">
-    <h3>{% local film "title" %}</h3>
+    <h3><a class="film-card-link" href="{% url 'client:film_detail' film.id %}">{% local film "title" %}</a></h3>
     <div class="meta">
-      {% genre film.genre %} · <span dir="ltr">{{ film.duration }}</span> {% t "minutes" %} · <span dir="ltr">{{ film.age_rating }}</span>
+      {% genre film.genre %} · <span dir="ltr">{{ film.duration }}</span> {% t "minutes" %} · <span dir="ltr">{{
+        film.age_rating }}</span>
     </div>
   </div>
-</article><a/>
+</article>

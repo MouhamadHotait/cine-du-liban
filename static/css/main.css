@@ -529,9 +529,11 @@ html[dir="rtl"] .ticket-facts dt { font-family: var(--font-ar); letter-spacing: 
 
 
 /* ---------- Film page (#62) – Reina ---------- */
-.film-card-link { display: block; color: inherit; text-decoration: none; }
-.film-card-link:hover .film-card { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.12); }
-.film-card { transition: transform .15s, box-shadow .15s; }
+.film-card { position: relative; transition: transform .15s, box-shadow .15s; }
+.film-card-link { color: inherit; text-decoration: none; }
+.film-card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }   /* whole card clickable */
+.film-card a:not(.film-card-link), .film-card button { position: relative; z-index: 2; } /* other buttons still work */
+.film-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.12); }
 .back-link { display: inline-block; margin-top: 1.25rem; color: var(--burgundy, #6b1a2c); text-decoration: none; font-weight: 500; }
 .film-detail { display: grid; grid-template-columns: 300px 1fr; gap: 2.5rem; align-items: start; }
 .film-detail-poster .poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; }
