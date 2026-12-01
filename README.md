@@ -164,9 +164,9 @@ The project is connected to Vercel, which deploys every push to `main` automatic
 | Member | Work |
 |---|---|
 | **Reina Al Masri** | Client: film pages, feedback and recommendations, My Replies, Arabic and French review |
-| **Mohamad Hotait** (team lead) | Shared core: database, login and roles, OTP, booking and seat holds, payments and refunds, loyalty, tickets and QR codes, email, translations, design and layout, deployment; Staff Portal; code review and merging |
+| **Mouhamad Hotait** (team lead) | Shared core: database, login and roles, OTP, booking and seat holds, payments and refunds, loyalty, tickets and QR codes, email, translations, design and layout, deployment; Staff Portal; code review and merging |
 | **Omar Jaffala** | Administration: films, scheduling, ticket prices, polls |
-| **Ibrahim Nahhas** | Administration: private hall requests, staff and shifts, staff requests, automatic check-outs, reports, replies to client messages |
+| **Ibrahim El Nahhas** | Administration: private hall requests, staff and shifts, staff requests, automatic check-outs, reports, replies to client messages |
 | **Mohamad Zaiter** | Client: seat booking and checkout, private hall reservations and chat, voting in polls |
 
 **Project management:** GitHub (code, pull requests, Issues) and OpenProject (planning, task assignments and progress).
