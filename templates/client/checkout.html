@@ -21,7 +21,7 @@
           {% for line in summary.lines %}
             <tr>
               <td dir="ltr"><strong>{{ line.seat }}</strong></td>
-              <td>{{ line.type }}</td>
+              <td>{% t "seat_"|add:line.type|lower %}</td>
               <td dir="ltr">{% if line.free %}<span class="badge gold">{% t "ticket_free" %}</span>{% else %}${{ line.price }}{% endif %}</td>
             </tr>
           {% endfor %}
@@ -35,12 +35,16 @@
           <input type="hidden" name="method" value="card">
           <button type="submit" class="btn btn-gold btn-block">{% t "pay_card" %}</button>
         </form>
+        {% if cash_allowed %}
         <form method="post" action="{% url 'client:pay' token %}" onsubmit="this.querySelector('button').disabled = true;">
           {% csrf_token %}
           <input type="hidden" name="method" value="cash">
           <button type="submit" class="btn btn-outline btn-block">{% t "pay_cash" %}</button>
           <p class="muted cash-note">{% t "ticket_unpaid" %}</p>
         </form>
+        {% else %}
+          <p class="muted cash-note">{% t "pay_cash_closed" %}</p>
+        {% endif %}
       </div>
     {% endif %}
   </div>

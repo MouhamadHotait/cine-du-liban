@@ -117,6 +117,8 @@ def complete_card_payment(request, signed_result):
     with transaction.atomic():
         Showing.objects.select_for_update().get(pk=booking.showing_id)
         booking.refresh_from_db()
+        if booking.status == "PAID":
+            return booking, None  # a parallel request already completed this payment
         if not hold_is_active(booking):
             # Paid too late: the seats may already belong to someone else. Give the money back.
             gateway_refund(result["transaction"], Decimal(result["amount"]))
@@ -138,10 +140,17 @@ def gateway_refund(transaction_id, amount):
 
 # ---------- Cash (FRC8, FRS9) ----------
 
+def cash_allowed(booking):
+    """Cash reservations close 20 minutes before the showtime (FRC9)."""
+    from .booking import CASH_CUTOFF_MINUTES
+    from datetime import timedelta
+    return booking.showing.start_time - timezone.now() > timedelta(minutes=CASH_CUTOFF_MINUTES)
+
+
 def reserve_cash(request, booking):
     """'Pay cash at the cinema': the hold becomes an unpaid reservation and the ticket is sent.
     Unpaid reservations are cancelled 20 minutes before the showtime (FRC9, core/booking.py)."""
-    if not hold_is_active(booking):
+    if not hold_is_active(booking) or not cash_allowed(booking):
         return False
     apply_loyalty(booking)
     booking.status = "UNPAID"
@@ -153,13 +162,13 @@ def reserve_cash(request, booking):
 def collect_cash(booking, staff):
     """Cashier marks a cash reservation as paid. Returns error code or None."""
     taken_seat_ids(booking.showing)  # releases late reservations first
-    booking.refresh_from_db()
-    if booking.status == "PAID":
-        return "already_paid"
-    if booking.status != "UNPAID":
-        return "expired"
-    total = booking_summary(booking)["total"]
     with transaction.atomic():
+        booking = Booking.objects.select_for_update().get(pk=booking.pk)  # a double click waits here
+        if booking.status == "PAID":
+            return "already_paid"
+        if booking.status != "UNPAID":
+            return "expired"
+        total = booking_summary(booking)["total"]
         _mark_paid(booking, total, "CASH", staff=staff)
     return None
 
