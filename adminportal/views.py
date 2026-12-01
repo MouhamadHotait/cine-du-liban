@@ -183,3 +183,55 @@ def poll_close(request, poll_id):
     poll.save(update_fields=["status"])
     messages.success(request, "The poll is closed. Clients can no longer vote.")
     return redirect("adminportal:polls")
+# ---------- Private hall requests + chat (FRA12) – Ibrahim ----------
+
+from client.private_hall import notify_new_message, purge_old_threads
+from core.models import Message, PrivateReservation
+
+
+@admin_required
+def private_requests(request):
+    purge_old_threads()
+    status = request.GET.get("status", "")
+    qs = PrivateReservation.objects.select_related("client", "hall").order_by("date", "start_time")
+    if status:
+        qs = qs.filter(status=status)
+    return render(request, "adminportal/private_requests.html", {
+        "requests": qs, "status": status, "statuses": PrivateReservation.STATUS,
+    })
+
+
+@admin_required
+def private_request(request, reservation_id):
+    reservation = get_object_or_404(PrivateReservation.objects.select_related("client", "hall"), id=reservation_id)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "message":
+            text = request.POST.get("text", "").strip()
+            if text:
+                Message.objects.create(reservation=reservation, sender="ADMIN", text=text[:2000])
+                if reservation.status == "NEW":
+                    reservation.status = "DISCUSSION"
+                    reservation.save(update_fields=["status"])
+                notify_new_message(request, reservation)  # FRC18: email notification to the client
+                messages.success(request, "Message sent. The client was notified by email.")
+        elif action == "approve":
+            hall = Hall.objects.filter(id=request.POST.get("hall"), hall_type=reservation.hall_type).first()
+            if hall is None:
+                messages.error(request, "Choose a hall of the requested type before approving.")
+            else:
+                reservation.hall = hall
+                reservation.status = "APPROVED"
+                reservation.save(update_fields=["hall", "status"])
+                messages.success(request, f"Request approved in {hall.name}.")
+        elif action == "reject":
+            reservation.status = "REJECTED"
+            reservation.save(update_fields=["status"])
+            messages.success(request, "Request rejected.")
+        return redirect("adminportal:private_request", reservation_id=reservation.id)
+
+    return render(request, "adminportal/private_request.html", {
+        "r": reservation,
+        "thread": reservation.messages.order_by("time"),
+        "halls": Hall.objects.filter(hall_type=reservation.hall_type).order_by("name"),
+    })

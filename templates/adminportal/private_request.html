@@ -1,0 +1,56 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration · Private halls</div>
+  <h1>Request from {{ r.client.phone_or_email }}</h1>
+
+  <div class="dash-grid">
+    <div class="card gold-top">
+      <dl class="ticket-facts">
+        <div><dt>Date</dt><dd>{{ r.date|date:"D d/m/Y" }}</dd></div>
+        <div><dt>Time</dt><dd>{{ r.start_time|time:"H:i" }}–{{ r.end_time|time:"H:i" }}{% if r.end_time <= r.start_time %} (next day){% endif %}</dd></div>
+        <div><dt>Hall type</dt><dd>{{ r.get_hall_type_display }}</dd></div>
+        <div><dt>Guests</dt><dd>{{ r.guests }}</dd></div>
+        <div><dt>Status</dt><dd><span class="badge ph-{{ r.status|lower }}">{{ r.get_status_display }}</span></dd></div>
+        {% if r.hall %}<div><dt>Hall</dt><dd>{{ r.hall.name }}</dd></div>{% endif %}
+      </dl>
+      <p><strong>Purpose:</strong> {{ r.purpose }}</p>
+
+      {% if r.status != "APPROVED" and r.status != "REJECTED" %}
+        <form method="post" class="form-actions">
+          {% csrf_token %}
+          <select name="hall" required>
+            <option value="">Choose a hall…</option>
+            {% for h in halls %}<option value="{{ h.id }}">{{ h.name }}</option>{% endfor %}
+          </select>
+          <button type="submit" name="action" value="approve" class="btn btn-gold">Approve</button>
+        </form>
+        <form method="post" class="form-actions" onsubmit="return confirm('Reject this request?');">
+          {% csrf_token %}
+          <button type="submit" name="action" value="reject" class="btn btn-danger">Reject</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Conversation</h3>
+      <div class="chat">
+        {% for m in thread %}
+          <div class="bubble {% if m.sender == 'ADMIN' %}mine{% else %}theirs{% endif %}">
+            <div class="bubble-who">{% if m.sender == "ADMIN" %}Cinema{% else %}Client{% endif %}</div>
+            <div>{{ m.text|linebreaksbr }}</div>
+            <div class="bubble-time">{{ m.time|date:"d/m H:i" }}</div>
+          </div>
+        {% empty %}
+          <p class="muted">No messages yet. The cinema writes first.</p>
+        {% endfor %}
+      </div>
+      <form method="post" class="chat-form" onsubmit="this.querySelector('button').disabled = true;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="message">
+        <textarea name="text" rows="2" required placeholder="Write to the client…"></textarea>
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </div>
+  </div>
+  <p class="login-back"><a href="{% url 'adminportal:private_requests' %}">← All requests</a></p>
+{% endblock %}

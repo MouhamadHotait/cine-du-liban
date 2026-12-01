@@ -1,0 +1,27 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration</div>
+  <h1>Private hall requests</h1>
+  <form method="get" class="search-bar card">
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+  <table>
+    <tr><th>Date</th><th>Time</th><th>Hall type</th><th>Guests</th><th>Client</th><th>Status</th><th></th></tr>
+    {% for r in requests %}
+      <tr>
+        <td>{{ r.date|date:"D d/m/Y" }}</td>
+        <td>{{ r.start_time|time:"H:i" }}–{{ r.end_time|time:"H:i" }}{% if r.end_time <= r.start_time %} (+1){% endif %}</td>
+        <td>{{ r.get_hall_type_display }}</td>
+        <td>{{ r.guests }}</td>
+        <td>{{ r.client.phone_or_email }}</td>
+        <td><span class="badge ph-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+        <td><a href="{% url 'adminportal:private_request' r.id %}" class="btn btn-small btn-outline">Open</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="muted">No requests.</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}

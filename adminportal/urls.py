@@ -16,4 +16,7 @@ urlpatterns = [
     path("polls/", views.polls, name="polls"),
     path("polls/new/", views.poll_new, name="poll_new"),
     path("polls/<int:poll_id>/close/", views.poll_close, name="poll_close"),
+        # Private halls (Ibrahim)
+    path("private-halls/", views.private_requests, name="private_requests"),
+    path("private-halls/<int:reservation_id>/", views.private_request, name="private_request"),
 ]
