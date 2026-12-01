@@ -77,6 +77,8 @@ DATABASES = {
             "charset": "utf8mb4",
             "ssl": {"ca": certifi.where()},
         },
+                "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
