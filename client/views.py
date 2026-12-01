@@ -235,7 +235,6 @@ from core.models import Film, Showing
 SHOWTIME_DAYS = 7
 
 
-@require_GET_or_any
 def film_detail(request, film_id):
     film = get_object_or_404(Film, pk=film_id)
     now = timezone.now()
