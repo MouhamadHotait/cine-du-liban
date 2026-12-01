@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% local film "title" %} · {% t "site_name" %}{% endblock %}
+{% block content %}
+  <a href="/" class="back-link">← {% t "film_back" %}</a>
+
+  <section class="film-detail section">
+    <div class="film-detail-poster">
+      {% if film.poster %}
+        <img class="poster" src="{{ film.poster }}" alt="{% local film 'title' %}">
+      {% else %}
+        <div class="poster poster-placeholder"><span>{% local film "title" %}</span></div>
+      {% endif %}
+    </div>
+
+    <div class="film-detail-info">
+      {% if film.status == "SOON" %}<span class="badge">{% t "coming_soon" %}</span>{% endif %}
+      <h1>{% local film "title" %}</h1>
+      <div class="meta">
+        {% genre film.genre %} · <span dir="ltr">{{ film.duration }}</span> {% t "minutes" %} · <span dir="ltr">{{ film.age_rating }}</span>
+        {% if film.language %} · {{ film.language }}{% endif %}
+      </div>
+      <p class="film-description">{% local film "description" %}</p>
+
+      {% if film.status == "SOON" %}
+        {% if film.release_date %}
+          <div class="card gold-top">{% t "film_release" %} <strong dir="ltr">{{ film.release_date|date:"d/m/Y" }}</strong></div>
+        {% endif %}
+      {% else %}
+        <h2>{% t "film_showtimes" %}</h2>
+        {% for day in days %}
+          <div class="day-group">
+            <div class="day-label">{% t day.key %} <span dir="ltr" class="muted">{{ day.date|date:"d/m" }}</span></div>
+            <div class="showtimes">
+              {% for s in day.showings %}
+                <a class="showtime" href="{% url 'client:seats' s.id %}">
+                  <span class="time" dir="ltr">{{ s.start_time|time:"H:i" }}</span>
+                  <span class="hall">{{ s.hall.name }} · {% if s.hall.hall_type == "IMMERSIVE" %}{% t "film_immersive" %}{% else %}{% t "film_standard" %}{% endif %}</span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="muted">{% t "film_no_showtimes" %}</p>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+
+  {# Reviews (#65) will go here #}
+{% endblock %}

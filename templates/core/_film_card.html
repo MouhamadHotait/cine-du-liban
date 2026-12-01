@@ -1,4 +1,4 @@
-{% load cinema %}<article class="film-card">
+{% load cinema %}<a class="film-card-link" href="{% url 'client:film_detail' film.id %}"><article class="film-card">
   {% if film.poster %}
     <img class="poster" src="{{ film.poster }}" alt="{% local film 'title' %}">
   {% else %}
@@ -10,4 +10,4 @@
       {% genre film.genre %} · <span dir="ltr">{{ film.duration }}</span> {% t "minutes" %} · <span dir="ltr">{{ film.age_rating }}</span>
     </div>
   </div>
-</article>
+</article><a/>
