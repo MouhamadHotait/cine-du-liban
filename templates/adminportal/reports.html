@@ -1,0 +1,50 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration</div>
+  <h1>Reports</h1>
+
+  <form method="get" class="card search-bar">
+    <div><label>From</label><input type="date" name="from" value="{{ start|date:'Y-m-d' }}" required></div>
+    <div><label>To</label><input type="date" name="to" value="{{ end|date:'Y-m-d' }}" required></div>
+    <button type="submit" class="btn btn-primary">Show</button>
+  </form>
+
+  <div class="stat-row card gold-top">
+    <div><span class="stat">${{ totals.revenue }}</span><span class="stat-label">Revenue</span></div>
+    <div><span class="stat">{{ totals.tickets }}</span><span class="stat-label">Tickets sold</span></div>
+    <div><span class="stat">{{ totals.showings }}</span><span class="stat-label">Showings</span></div>
+  </div>
+
+  <div class="section">
+    <h3>Films by revenue · {{ start|date:"d/m/Y" }} – {{ end|date:"d/m/Y" }}</h3>
+    <table>
+      <tr><th>#</th><th>Film</th><th>Revenue</th><th></th><th>Tickets sold</th><th>Showings</th><th>Avg. occupancy</th></tr>
+      {% for r in film_rows %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><strong>{{ r.film.title }}</strong></td>
+          <td><strong>${{ r.revenue }}</strong></td>
+          <td class="bar-cell"><div class="vote-bar" style="width: {{ r.bar }}%"></div></td>
+          <td>{{ r.tickets }}</td>
+          <td>{{ r.showings }}</td>
+          <td>{{ r.occupancy }}%</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="muted">No showings in this period.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>Cash collected by cashier, per shift</h3>
+    <table>
+      <tr><th>Cashier</th><th>Shift</th><th>Payments</th><th>Cash collected</th></tr>
+      {% for r in cash_rows %}
+        <tr><td><strong>{{ r.cashier.name }}</strong></td><td>{{ r.shift }}</td><td>{{ r.count }}</td><td><strong>${{ r.total }}</strong></td></tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">No cash payments in this period.</td></tr>
+      {% endfor %}
+      {% if cash_rows %}<tr><td colspan="3"><strong>Total</strong></td><td><strong>${{ cash_total }}</strong></td></tr>{% endif %}
+    </table>
+  </div>
+{% endblock %}

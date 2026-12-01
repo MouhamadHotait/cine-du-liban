@@ -1,0 +1,43 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration · Staff</div>
+  <h1>Staff requests</h1>
+
+  <div class="card gold-top section">
+    <h3>Waiting for a decision</h3>
+    <table>
+      <tr><th>Staff</th><th>Role</th><th>Type</th><th>Dates</th><th>Reason</th><th></th></tr>
+      {% for r in pending %}
+        <tr>
+          <td><strong>{{ r.staff.name }}</strong></td>
+          <td>{{ r.staff.get_role_display }}</td>
+          <td>{{ r.get_type_display }}{% if r.type != "DAY_OFF" %} shift preference{% endif %}</td>
+          <td>{{ r.start_date|date:"D d/m" }}{% if r.end_date != r.start_date %} – {{ r.end_date|date:"D d/m" }}{% endif %}</td>
+          <td>{{ r.reason|default:"–" }}</td>
+          <td class="row-actions">
+            <form method="post">{% csrf_token %}<input type="hidden" name="request_id" value="{{ r.id }}">
+              <button type="submit" name="decision" value="APPROVED" class="btn btn-small btn-gold">Approve</button></form>
+            <form method="post">{% csrf_token %}<input type="hidden" name="request_id" value="{{ r.id }}">
+              <button type="submit" name="decision" value="REJECTED" class="btn btn-small btn-danger">Reject</button></form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">No pending requests.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>Decided</h3>
+    <table>
+      <tr><th>Staff</th><th>Type</th><th>Dates</th><th>Decision</th></tr>
+      {% for r in decided %}
+        <tr><td>{{ r.staff.name }}</td><td>{{ r.get_type_display }}</td>
+            <td>{{ r.start_date|date:"D d/m" }}{% if r.end_date != r.start_date %} – {{ r.end_date|date:"D d/m" }}{% endif %}</td>
+            <td><span class="badge req-{{ r.status|lower }}">{{ r.get_status_display }}</span></td></tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">Nothing yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

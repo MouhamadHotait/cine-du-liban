@@ -2,7 +2,11 @@
 {% block content %}
   <div class="eyebrow">Administration</div>
   <h1>Staff</h1>
-  <a href="{% url 'adminportal:staff_new' %}" class="btn btn-gold">+ Add a staff member</a>
+    <div class="form-actions">
+    <a href="{% url 'adminportal:staff_new' %}" class="btn btn-gold">+ Add a staff member</a>
+    <a href="{% url 'adminportal:staff_requests' %}" class="btn btn-outline">Requests</a>
+    <a href="{% url 'adminportal:auto_checkouts' %}" class="btn btn-outline">Automatic check-outs</a>
+  </div>
 
   <div class="card gold-top section">
     <h3>Working now</h3>
