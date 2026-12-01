@@ -27,4 +27,5 @@ urlpatterns = [
     path("shifts/<int:shift_id>/delete/", views.shift_delete, name="shift_delete"),
     path("staff/requests/", views.staff_requests, name="staff_requests"),
     path("staff/auto-checkouts/", views.auto_checkouts, name="auto_checkouts"),
+    path("reports/", views.reports, name="reports"),
 ]

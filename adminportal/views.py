@@ -365,3 +365,87 @@ def auto_checkouts(request):
     return render(request, "adminportal/auto_checkouts.html", {
         "entries": TimesheetEntry.objects.filter(auto_check_out=True).select_related("staff").order_by("-check_in_time"),
     })
+# ---------- Reports (FRA14, FRA15) – Ibrahim ----------
+
+from django.db.models import Q, Sum
+
+from core.models import Payment, Seat
+from staff.services import shift_bounds
+
+
+def _report_period(request):
+    today = timezone.localdate()
+    try:
+        start = date_cls.fromisoformat(request.GET.get("from", ""))
+    except ValueError:
+        start = today.replace(day=1)
+    try:
+        end = date_cls.fromisoformat(request.GET.get("to", ""))
+    except ValueError:
+        end = today + timedelta(days=7)
+    if end < start:
+        start, end = end, start
+    tz = timezone.get_current_timezone()
+    return start, end, datetime.combine(start, datetime.min.time(), tzinfo=tz), \
+        datetime.combine(end + timedelta(days=1), datetime.min.time(), tzinfo=tz)
+
+
+@admin_required
+def reports(request):
+    start, end, period_start, period_end = _report_period(request)
+
+    # ----- FRA14: revenue, tickets sold and average occupancy per film -----
+    seats_per_hall = dict(Seat.objects.values("hall").annotate(n=Count("id")).values_list("hall", "n"))
+    showings = (Showing.objects.filter(start_time__gte=period_start, start_time__lt=period_end, status="SCHEDULED")
+                .select_related("film", "hall")
+                .annotate(sold=Count("bookings__tickets", filter=Q(bookings__status="PAID"))))
+    revenue_by_showing = dict(
+        Payment.objects.filter(booking__status="PAID", booking__showing__in=showings)
+        .values("booking__showing").annotate(total=Sum("amount")).values_list("booking__showing", "total")
+    )
+
+    films = {}
+    for s in showings:
+        row = films.setdefault(s.film_id, {"film": s.film, "revenue": Decimal("0"), "tickets": 0,
+                                           "showings": 0, "occupancy_sum": 0.0})
+        row["revenue"] += revenue_by_showing.get(s.id, Decimal("0"))
+        row["tickets"] += s.sold
+        row["showings"] += 1
+        seats = seats_per_hall.get(s.hall_id) or 1
+        row["occupancy_sum"] += s.sold / seats
+    film_rows = []
+    for row in films.values():
+        row["occupancy"] = round(100 * row["occupancy_sum"] / row["showings"], 1)
+        film_rows.append(row)
+    film_rows.sort(key=lambda r: (r["revenue"], r["tickets"]), reverse=True)
+    top_revenue = film_rows[0]["revenue"] if film_rows and film_rows[0]["revenue"] else Decimal("1")
+    for row in film_rows:
+        row["bar"] = int(100 * row["revenue"] / top_revenue)
+    totals = {"revenue": sum((r["revenue"] for r in film_rows), Decimal("0")),
+              "tickets": sum(r["tickets"] for r in film_rows),
+              "showings": sum(r["showings"] for r in film_rows)}
+
+    # ----- FRA15: cash collected by each cashier per shift -----
+    cash_rows = {}
+    payments = (Payment.objects.filter(method="CASH", time__gte=period_start, time__lt=period_end)
+                .select_related("collected_by").order_by("time"))
+    for p in payments:
+        local = timezone.localtime(p.time)
+        shift_label, shift_key = "Outside a shift", (p.collected_by_id, None, local.date())
+        for shift in Shift.objects.filter(staff_id=p.collected_by_id,
+                                          date__in=[local.date(), local.date() - timedelta(days=1)]):
+            s_start, s_end = shift_bounds(shift)
+            if s_start - timedelta(hours=2) <= p.time <= s_end + timedelta(hours=1):
+                shift_label = f"{timezone.localtime(s_start):%a %d/%m %H:%M}–{timezone.localtime(s_end):%H:%M}"
+                shift_key = (p.collected_by_id, shift.id, shift.date)
+                break
+        row = cash_rows.setdefault(shift_key, {"cashier": p.collected_by, "shift": shift_label,
+                                               "date": shift_key[2], "count": 0, "total": Decimal("0")})
+        row["count"] += 1
+        row["total"] += p.amount
+    cash_list = sorted(cash_rows.values(), key=lambda r: (r["date"], r["cashier"].name if r["cashier"] else ""))
+
+    return render(request, "adminportal/reports.html", {
+        "start": start, "end": end, "film_rows": film_rows, "totals": totals,
+        "cash_rows": cash_list, "cash_total": sum((r["total"] for r in cash_list), Decimal("0")),
+    })
