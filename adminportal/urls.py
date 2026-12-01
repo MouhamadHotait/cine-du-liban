@@ -19,4 +19,10 @@ urlpatterns = [
         # Private halls (Ibrahim)
     path("private-halls/", views.private_requests, name="private_requests"),
     path("private-halls/<int:reservation_id>/", views.private_request, name="private_request"),
+        # Staff (Ibrahim)
+    path("staff/", views.staff_list, name="staff"),
+    path("staff/new/", views.staff_edit, name="staff_new"),
+    path("staff/<int:staff_id>/", views.staff_edit, name="staff_edit"),
+    path("staff/<int:staff_id>/shifts/add/", views.shift_add, name="shift_add"),
+    path("shifts/<int:shift_id>/delete/", views.shift_delete, name="shift_delete"),
 ]

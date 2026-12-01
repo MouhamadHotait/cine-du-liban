@@ -519,3 +519,10 @@ html[dir="rtl"] .ticket-facts dt { font-family: var(--font-ar); letter-spacing: 
 .poll-option input { width: auto; accent-color: var(--burgundy); }
 .poll-option:has(input:checked) { border-color: var(--gold); background: var(--cream); }
 .poll-note { font-size: 0.8rem; margin-top: 0.6rem; }
+/* ---------- Admin staff (Ibrahim) ---------- */
+.check-row { display: flex; align-items: center; gap: 0.5rem; text-transform: none; letter-spacing: 0;
+  font-family: var(--font-body); font-weight: 500; color: var(--text); }
+.check-row input { width: auto; }
+.field-help { font-size: 0.8rem; margin-top: 0.25rem; }
+.shift-add { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 0.75rem; align-items: end; margin-top: 1rem; }
+@media (max-width: 700px) { .shift-add { grid-template-columns: 1fr 1fr; } }

@@ -235,3 +235,85 @@ def private_request(request, reservation_id):
         "thread": reservation.messages.order_by("time"),
         "halls": Hall.objects.filter(hall_type=reservation.hall_type).order_by("name"),
     })
+# ---------- Staff accounts, roles, shifts, who is working (FRA6, FRA7, FRA8) – Ibrahim ----------
+
+from datetime import timedelta
+
+from django.contrib.auth.hashers import make_password
+
+from core.models import Shift, Staff, TimesheetEntry
+
+from .forms import StaffForm
+
+
+@admin_required
+def staff_list(request):
+    working = (TimesheetEntry.objects.filter(check_out_time__isnull=True)
+               .select_related("staff").order_by("check_in_time"))
+    working_ids = {entry.staff_id for entry in working}
+    today = timezone.localdate()
+    people = []
+    for member in Staff.objects.order_by("-active", "role", "name"):
+        people.append({
+            "staff": member,
+            "working": member.id in working_ids,
+            "next_shift": Shift.objects.filter(staff=member, date__gte=today).order_by("date", "start_time").first(),
+        })
+    return render(request, "adminportal/staff_list.html", {"working": working, "people": people})
+
+
+@admin_required
+def staff_edit(request, staff_id=None):
+    member = get_object_or_404(Staff, id=staff_id) if staff_id else None
+    form = StaffForm(request.POST or None, instance=member)
+    if request.method == "POST" and form.is_valid():
+        if member and member.id == request.staff.id and not form.cleaned_data["active"]:
+            form.add_error("active", "You cannot deactivate your own account.")
+        else:
+            saved = form.save(commit=False)
+            if form.cleaned_data.get("new_password"):
+                saved.password = make_password(form.cleaned_data["new_password"])
+            saved.save()
+            messages.success(request, f"{saved.name}'s account was saved.")
+            return redirect("adminportal:staff_edit", staff_id=saved.id)
+
+    shifts = []
+    if member:
+        shifts = Shift.objects.filter(staff=member, date__gte=timezone.localdate() - timedelta(days=1)) \
+                              .order_by("date", "start_time")
+    return render(request, "adminportal/staff_form.html", {
+        "form": form, "member": member, "shifts": shifts, "today": timezone.localdate(),
+    })
+
+
+@admin_required
+@require_POST
+def shift_add(request, staff_id):
+    member = get_object_or_404(Staff, id=staff_id)
+    try:
+        day = date_cls.fromisoformat(request.POST.get("date", ""))
+        start = datetime.strptime(request.POST.get("start", ""), "%H:%M").time()
+        end = datetime.strptime(request.POST.get("end", ""), "%H:%M").time()
+    except ValueError:
+        messages.error(request, "Enter a date, a start time and an end time.")
+        return redirect("adminportal:staff_edit", staff_id=member.id)
+    if day < timezone.localdate():
+        messages.error(request, "A shift cannot be in the past.")
+    elif start == end:
+        messages.error(request, "The shift's start and end cannot be the same.")
+    elif Shift.objects.filter(staff=member, date=day).exists():
+        messages.error(request, f"{member.name} already has a shift on that day. Remove it first.")
+    else:
+        Shift.objects.create(staff=member, date=day, start_time=start, end_time=end)
+        messages.success(request, "Shift added. An end time earlier than the start means it ends after midnight.")
+    return redirect("adminportal:staff_edit", staff_id=member.id)
+
+
+@admin_required
+@require_POST
+def shift_delete(request, shift_id):
+    shift = get_object_or_404(Shift, id=shift_id)
+    staff_id = shift.staff_id
+    shift.delete()
+    messages.success(request, "Shift removed.")
+    return redirect("adminportal:staff_edit", staff_id=staff_id)

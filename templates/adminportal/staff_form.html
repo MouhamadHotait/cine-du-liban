@@ -1,0 +1,48 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration · Staff</div>
+  <h1>{% if member %}{{ member.name }}{% else %}Add a staff member{% endif %}</h1>
+
+  <div class="dash-grid">
+    <form method="post" class="card gold-top" onsubmit="this.querySelector('button').disabled = true;">
+      {% csrf_token %}
+      <h3>Account</h3>
+      {% for field in form %}
+        {% if field.name == "active" %}
+          <label class="check-row">{{ field }} {{ field.label }}</label>
+        {% else %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        {% endif %}
+        {% if field.help_text %}<div class="muted field-help">{{ field.help_text }}</div>{% endif %}
+        {% if field.errors %}<div class="field-error">{{ field.errors|join:", " }}</div>{% endif %}
+      {% endfor %}
+      <div class="form-actions"><button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'adminportal:staff' %}" class="btn btn-outline">Back</a></div>
+    </form>
+
+    {% if member %}
+      <div class="card">
+        <h3>Shifts</h3>
+        <table>
+          <tr><th>Date</th><th>From</th><th>To</th><th></th></tr>
+          {% for s in shifts %}
+            <tr><td>{{ s.date|date:"D d/m/Y" }}</td><td>{{ s.start_time|time:"H:i" }}</td>
+                <td>{{ s.end_time|time:"H:i" }}{% if s.end_time < s.start_time %} (+1){% endif %}</td>
+                <td><form method="post" action="{% url 'adminportal:shift_delete' s.id %}">{% csrf_token %}
+                  <button type="submit" class="btn btn-small btn-danger">Remove</button></form></td></tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted">No upcoming shifts.</td></tr>
+          {% endfor %}
+        </table>
+        <form method="post" action="{% url 'adminportal:shift_add' member.id %}" class="shift-add">
+          {% csrf_token %}
+          <div><label>Date</label><input type="date" name="date" min="{{ today|date:'Y-m-d' }}" required></div>
+          <div><label>From</label><input type="time" name="start" required></div>
+          <div><label>To</label><input type="time" name="end" required></div>
+          <div><button type="submit" class="btn btn-gold">Add shift</button></div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
