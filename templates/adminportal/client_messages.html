@@ -1,0 +1,45 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration</div>
+  <h1>Client messages</h1>
+  <p class="muted">Reviews and recommendations from clients. A public reply is shown with the review; a private reply is only visible to that client.</p>
+
+  {% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+
+  <div class="tabs">
+    <a href="?show=unanswered" class="btn {% if show == 'unanswered' %}btn-primary{% else %}btn-outline{% endif %}">Unanswered ({{ unanswered }})</a>
+    <a href="?show=all" class="btn {% if show == 'all' %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+  </div>
+
+  {% for r in rows %}
+    <div class="card gold-top section">
+      <div class="eyebrow">
+        {{ r.label }}{% if r.film %} · {{ r.film.title }}{% endif %}{% if r.rating %} · {{ r.rating }}/5 ★{% endif %}
+      </div>
+      <p><strong>{{ r.client }}</strong>{% if r.time %} <span class="muted">· {{ r.time|date:"d/m/Y H:i" }}</span>{% endif %}</p>
+      <p>{{ r.text|linebreaksbr }}</p>
+
+      {% if r.can_reply %}
+        <form method="post" action="{% url 'adminportal:client_message_reply' r.kind r.obj.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="show" value="{{ show }}">
+          <label>Reply</label>
+          <textarea name="reply" rows="3" maxlength="2000" required>{{ r.reply }}</textarea>
+          {% if r.choices %}
+            <label>Who can see the reply</label>
+            <select name="visibility">
+              {% for value, text in r.choices %}
+                <option value="{{ value }}" {% if value == r.visibility %}selected{% endif %}>{{ text }}</option>
+              {% endfor %}
+            </select>
+          {% endif %}
+          <button type="submit" class="btn btn-primary" onclick="this.disabled=true; this.form.submit();">
+            {% if r.reply %}Update reply{% else %}Send reply{% endif %}
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="card"><p class="muted">{% if show == 'unanswered' %}No unanswered messages. 🎉{% else %}No client messages yet.{% endif %}</p></div>
+  {% endfor %}
+{% endblock %}

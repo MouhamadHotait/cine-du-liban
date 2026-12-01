@@ -449,3 +449,90 @@ def reports(request):
         "start": start, "end": end, "film_rows": film_rows, "totals": totals,
         "cash_rows": cash_list, "cash_total": sum((r["total"] for r in cash_list), Decimal("0")),
     })
+# ---------- Client messages: replies to feedback and recommendations (FRA11) – Ibrahim ----------
+
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect
+from django.views.decorators.http import require_POST
+
+from core.models import Feedback, Recommendation
+from core.notify import send_email
+
+MESSAGE_MODELS = {"feedback": Feedback, "recommendation": Recommendation}
+
+
+def _pick(obj, *names):
+    """Return the first field that exists on obj (the two tables name their text/time fields differently)."""
+    for name in names:
+        if hasattr(obj, name):
+            return getattr(obj, name)
+    return None
+
+
+def _visibility_choices(model):
+    try:
+        return model._meta.get_field("reply_visibility").choices or []
+    except Exception:
+        return []
+
+
+def _message_row(kind, obj):
+    return {
+        "kind": kind, "obj": obj,
+        "label": "Review" if kind == "feedback" else "Recommendation",
+        "client": obj.client.phone_or_email if getattr(obj, "client_id", None) else "—",
+        "film": _pick(obj, "film"),
+        "rating": _pick(obj, "rating"),
+        "text": _pick(obj, "comment", "text", "suggestion", "message", "content") or "",
+        "time": _pick(obj, "created_time", "time", "created_at", "date"),
+        "reply": getattr(obj, "reply", "") or "",
+        "visibility": getattr(obj, "reply_visibility", ""),
+        "choices": _visibility_choices(type(obj)),
+        "can_reply": hasattr(obj, "reply"),
+    }
+
+
+@admin_required
+def client_messages(request):
+    show = request.GET.get("show", "unanswered")
+    rows = []
+    for kind, model in MESSAGE_MODELS.items():
+        qs = model.objects.select_related("client").order_by("-id")
+        if kind == "feedback":
+            qs = qs.select_related("film")
+        rows += [_message_row(kind, obj) for obj in qs]
+    unanswered = sum(1 for r in rows if r["can_reply"] and not r["reply"])
+    if show == "unanswered":
+        rows = [r for r in rows if r["can_reply"] and not r["reply"]]
+    rows.sort(key=lambda r: r["obj"].id, reverse=True)
+    return render(request, "adminportal/client_messages.html",
+                  {"rows": rows, "show": show, "unanswered": unanswered})
+
+
+@admin_required
+@require_POST
+def client_message_reply(request, kind, pk):
+    model = MESSAGE_MODELS.get(kind)
+    if model is None:
+        return redirect("adminportal:client_messages")
+    obj = get_object_or_404(model, pk=pk)
+    reply = request.POST.get("reply", "").strip()
+    if not reply:
+        messages.error(request, "Write a reply before saving.")
+        return redirect(f"{reverse('adminportal:client_messages')}?show=all")
+    first_reply = not (obj.reply or "").strip()
+    obj.reply = reply[:2000]
+    allowed = [value for value, _ in _visibility_choices(model)]
+    visibility = request.POST.get("visibility")
+    if allowed:
+        obj.reply_visibility = visibility if visibility in allowed else allowed[0]
+    obj.save()
+
+    contact = obj.client.phone_or_email if getattr(obj, "client_id", None) else ""
+    if first_reply and "@" in contact:
+        send_email(contact, "Ciné du Liban replied to your message",
+                   f"<p>Thank you for your message:</p><blockquote>{_message_row(kind, obj)['text']}</blockquote>"
+                   f"<p><strong>Our reply:</strong> {obj.reply}</p>",
+                   text=f"Our reply: {obj.reply}")
+    messages.success(request, "Reply saved." + (" The client was emailed." if first_reply and "@" in contact else ""))
+    return redirect(f"{reverse('adminportal:client_messages')}?show={request.POST.get('show', 'unanswered')}")

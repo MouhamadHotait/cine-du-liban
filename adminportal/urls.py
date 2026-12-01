@@ -28,4 +28,6 @@ urlpatterns = [
     path("staff/requests/", views.staff_requests, name="staff_requests"),
     path("staff/auto-checkouts/", views.auto_checkouts, name="auto_checkouts"),
     path("reports/", views.reports, name="reports"),
+    path("messages/", views.client_messages, name="client_messages"),
+    path("messages/<str:kind>/<int:pk>/reply/", views.client_message_reply, name="client_message_reply"),
 ]
