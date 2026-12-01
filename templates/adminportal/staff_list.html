@@ -1,0 +1,44 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration</div>
+  <h1>Staff</h1>
+  <a href="{% url 'adminportal:staff_new' %}" class="btn btn-gold">+ Add a staff member</a>
+
+  <div class="card gold-top section">
+    <h3>Working now</h3>
+    {% if working %}
+      <table>
+        <tr><th>Name</th><th>Role</th><th>Checked in at</th></tr>
+        {% for entry in working %}
+          <tr><td><strong>{{ entry.staff.name }}</strong></td><td>{{ entry.staff.get_role_display }}</td>
+              <td><span class="status-pill on">{{ entry.check_in_time|time:"H:i" }}</span></td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">Nobody is checked in right now.</p>
+    {% endif %}
+  </div>
+
+  <div class="section">
+    <h3>All accounts</h3>
+    <table>
+      <tr><th>Name</th><th>Role</th><th>Username</th><th>Phone</th><th>Email</th><th>Next shift</th><th>Status</th><th></th></tr>
+      {% for p in people %}
+        <tr {% if not p.staff.active %}class="muted"{% endif %}>
+          <td><strong>{{ p.staff.name }}</strong></td>
+          <td>{{ p.staff.get_role_display }}</td>
+          <td>{{ p.staff.username }}</td>
+          <td>{{ p.staff.phone }}</td>
+          <td>{{ p.staff.email }}</td>
+          <td>{% if p.next_shift %}{{ p.next_shift.date|date:"D d/m" }} {{ p.next_shift.start_time|time:"H:i" }}–{{ p.next_shift.end_time|time:"H:i" }}{% else %}–{% endif %}</td>
+          <td>
+            {% if not p.staff.active %}<span class="badge">Deactivated</span>
+            {% elif p.working %}<span class="status-pill on">Working</span>
+            {% else %}<span class="badge">Off</span>{% endif %}
+          </td>
+          <td><a href="{% url 'adminportal:staff_edit' p.staff.id %}" class="btn btn-small btn-outline">Edit</a></td>
+        </tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

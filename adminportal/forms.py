@@ -54,3 +54,27 @@ class PollForm(forms.ModelForm):
         if not 2 <= len(films) <= 5:
             raise forms.ValidationError("A poll needs between 2 and 5 film options.")
         return films
+# ---------- Staff accounts (FRA6, FRA7) – Ibrahim ----------
+
+from core.models import Staff
+
+
+class StaffForm(forms.ModelForm):
+    new_password = forms.CharField(
+        label="Password", required=False, widget=forms.PasswordInput,
+        help_text="Required for a new account. Leave empty to keep the current password.",
+    )
+
+    class Meta:
+        model = Staff
+        fields = ["name", "phone", "email", "username", "role", "active"]
+        labels = {"active": "Account active (can log in)"}
+
+    def clean(self):
+        cleaned = super().clean()
+        password = cleaned.get("new_password", "")
+        if not self.instance.pk and not password:
+            self.add_error("new_password", "A new account needs a password.")
+        if password and len(password) < 8:
+            self.add_error("new_password", "Use at least 8 characters.")
+        return cleaned
