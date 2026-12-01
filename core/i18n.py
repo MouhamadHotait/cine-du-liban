@@ -289,7 +289,22 @@ TEXT = {
         "ar": "لقد صوّتّ في هذا الاستطلاع من قبل.",
         "fr": "Vous avez déjà voté dans ce sondage.",
     },
-    
+        # Film page (Reina)
+    "film_back": {"en": "All films", "ar": "كل الأفلام", "fr": "Tous les films"},
+    "film_showtimes": {"en": "Showtimes", "ar": "مواعيد العرض", "fr": "Séances"},
+    "film_no_showtimes": {"en": "No showtimes in the next 7 days.", "ar": "لا توجد عروض خلال الأيام السبعة القادمة.", "fr": "Aucune séance dans les 7 prochains jours."},
+    "film_release": {"en": "In cinemas from", "ar": "في الصالات ابتداءً من", "fr": "Au cinéma à partir du"},
+    "film_today": {"en": "Today", "ar": "اليوم", "fr": "Aujourd'hui"},
+    "film_tomorrow": {"en": "Tomorrow", "ar": "غداً", "fr": "Demain"},
+    "film_standard": {"en": "Standard", "ar": "عادية", "fr": "Standard"},
+    "film_immersive": {"en": "Immersive", "ar": "غامرة", "fr": "Immersive"},
+    "day_0": {"en": "Monday", "ar": "الإثنين", "fr": "Lundi"},
+    "day_1": {"en": "Tuesday", "ar": "الثلاثاء", "fr": "Mardi"},
+    "day_2": {"en": "Wednesday", "ar": "الأربعاء", "fr": "Mercredi"},
+    "day_3": {"en": "Thursday", "ar": "الخميس", "fr": "Jeudi"},
+    "day_4": {"en": "Friday", "ar": "الجمعة", "fr": "Vendredi"},
+    "day_5": {"en": "Saturday", "ar": "السبت", "fr": "Samedi"},
+    "day_6": {"en": "Sunday", "ar": "الأحد", "fr": "Dimanche"},
     # Film genres (key = "genre_" + genre in lowercase)
     "genre_drama": {"en": "Drama", "ar": "دراما", "fr": "Drame"},
     "genre_comedy": {"en": "Comedy", "ar": "كوميديا", "fr": "Comédie"},

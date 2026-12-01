@@ -223,3 +223,39 @@ def poll_vote(request, poll_id):
             return redirect(reverse("client:polls") + "?already=1")
         Vote.objects.create(option=option, client=client)
     return redirect(reverse("client:polls") + "?voted=1")
+# ---------- Film page (#62) – Reina ----------
+
+from datetime import timedelta
+
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+
+from core.models import Film, Showing
+
+SHOWTIME_DAYS = 7
+
+
+@require_GET_or_any
+def film_detail(request, film_id):
+    film = get_object_or_404(Film, pk=film_id)
+    now = timezone.now()
+    today = timezone.localdate()
+    showings = (Showing.objects
+                .filter(film=film, status="SCHEDULED", start_time__gt=now,
+                        start_time__lt=now + timedelta(days=SHOWTIME_DAYS))
+                .select_related("hall").order_by("start_time"))
+
+    days = []
+    for s in showings:
+        day = timezone.localtime(s.start_time).date()
+        if not days or days[-1]["date"] != day:
+            if day == today:
+                key = "film_today"
+            elif day == today + timedelta(days=1):
+                key = "film_tomorrow"
+            else:
+                key = f"day_{day.weekday()}"
+            days.append({"date": day, "key": key, "showings": []})
+        days[-1]["showings"].append(s)
+
+    return render(request, "client/film_detail.html", {"film": film, "days": days})

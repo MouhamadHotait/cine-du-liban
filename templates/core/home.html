@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static cinema %}
+{% load static cinema client_tags %}
 {% block content %}
   <section class="hero">
     <div class="eyebrow">{% t "tagline" %}</div>
@@ -21,7 +21,7 @@
       {% endfor %}
     </div>
   </section>
-
+  {% open_polls %}
   <section class="section">
     <div class="section-title">
       <h2>{% t "coming_soon" %}</h2>
