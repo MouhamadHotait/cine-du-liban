@@ -47,5 +47,26 @@
     </div>
   </section>
 
-  {# Reviews (#65) will go here #}
+  <section class="section">
+    <div class="section-title">
+      <h2>{% t "rv_title" %}
+        {% if average_rating %}<span class="stars-static" dir="ltr">★ {{ average_rating|floatformat:1 }}</span>
+        <span class="muted">({{ review_count }})</span>{% endif %}</h2>
+      <div class="film-strip"></div>
+    </div>
+    {% for r in reviews %}
+      <div class="card review">
+        <div class="stars-static" dir="ltr">{% for n in "12345" %}{% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+        <p>{% if review_text_field == "comment" %}{{ r.comment|linebreaksbr }}{% else %}{{ r.text|linebreaksbr }}{% endif %}</p>
+        {% if r.reply and r.reply_visibility == public_value %}
+          <div class="reply-box"><strong>{% t "rp_reply" %}</strong><p>{{ r.reply|linebreaksbr }}</p></div>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="muted">{% t "rv_none" %}</p>
+    {% endfor %}
+    {% if film.status == "NOW" %}
+      <a href="{% url 'client:feedback' %}?film={{ film.id }}" class="btn btn-outline">{% t "rv_write" %}</a>
+    {% endif %}
+  </section>
 {% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% t "nav_feedback" %} · {% t "site_name" %}{% endblock %}
+{% block content %}
+  <section class="section">
+    <div class="eyebrow">{% t "nav_feedback" %}</div>
+    <h1>{% t "fb_title" %}</h1>
+
+    {% if sent %}
+      <div class="alert alert-success">
+        {% if sent == "review" %}{% t "fb_sent_review" %}{% else %}{% t "fb_sent_recommendation" %}{% endif %}
+        <a href="{% url 'client:my_replies' %}">{% t "fb_see_replies" %}</a>
+      </div>
+    {% endif %}
+    {% if error %}<div class="alert alert-error">{% t error %}</div>{% endif %}
+
+    <div class="feedback-grid">
+      <form method="post" class="card gold-top">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="review">
+        <h2>{% t "fb_review_title" %}</h2>
+        <label>{% t "fb_film" %}</label>
+        <select name="film">
+          <option value="">{% t "fb_general" %}</option>
+          {% for f in films %}
+            <option value="{{ f.id }}" {% if f.id|stringformat:"s" == selected_film %}selected{% endif %}>{% local f "title" %}</option>
+          {% endfor %}
+        </select>
+        <label>{% t "fb_rating" %}</label>
+        <div class="star-input">
+          {% for n in "12345" %}
+            <label class="star"><input type="radio" name="rating" value="{{ n }}" required><span>★</span></label>
+          {% endfor %}
+        </div>
+        <label>{% t "fb_comment" %}</label>
+        <textarea name="text" rows="4" maxlength="{{ max_text }}" required></textarea>
+        <button type="submit" class="btn btn-primary" onclick="if(this.form.checkValidity()){this.disabled=true;this.form.submit();}">{% t "fb_send" %}</button>
+      </form>
+
+      <form method="post" class="card gold-top">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="recommendation">
+        <h2>{% t "fb_rec_title" %}</h2>
+        <p class="muted">{% t "fb_rec_intro" %}</p>
+        <label>{% t "fb_rec_text" %}</label>
+        <textarea name="text" rows="6" maxlength="{{ max_text }}" required></textarea>
+        <button type="submit" class="btn btn-primary" onclick="if(this.form.checkValidity()){this.disabled=true;this.form.submit();}">{% t "fb_send" %}</button>
+      </form>
+    </div>
+  </section>
+  <script>
+    // Light up the stars up to the one chosen
+    document.querySelectorAll(".star-input").forEach(function (box) {
+      var stars = box.querySelectorAll(".star");
+      stars.forEach(function (star, i) {
+        star.querySelector("input").addEventListener("change", function () {
+          stars.forEach(function (s, j) { s.classList.toggle("on", j <= i); });
+        });
+      });
+    });
+  </script>
+{% endblock %}
