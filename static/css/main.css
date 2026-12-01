@@ -550,3 +550,16 @@ html[dir="rtl"] .ticket-facts dt { font-family: var(--font-ar); letter-spacing: 
   .film-detail { grid-template-columns: 1fr; gap: 1.25rem; }
   .film-detail-poster { max-width: 220px; margin: 0 auto; }
 }
+/* ---------- Feedback and My Replies (#65) – Reina ---------- */
+.feedback-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.feedback-grid textarea, .feedback-grid select { width: 100%; }
+.star-input { display: flex; gap: .25rem; direction: ltr; margin-bottom: .75rem; }
+.star-input .star input { position: absolute; opacity: 0; pointer-events: none; }
+.star-input .star span { font-size: 2rem; color: #d8cfc4; cursor: pointer; transition: color .1s; }
+.star-input .star.on span, .star-input .star:hover span { color: #c9a24a; }
+.stars-static { color: #c9a24a; letter-spacing: 2px; }
+.reply-item { margin-bottom: 1rem; }
+.review { margin-bottom: .9rem; }
+.reply-box { background: #faf5ee; border-inline-start: 4px solid #c9a24a; padding: .75rem 1rem; border-radius: 8px; margin-top: .75rem; }
+.reply-box p { margin: .3rem 0 0; }
+@media (max-width: 800px) { .feedback-grid { grid-template-columns: 1fr; } }

@@ -25,9 +25,9 @@
       <nav class="main-nav">
         <a href="/">{% t "nav_films" %}</a>
         <a href="{% url 'client:polls' %}">{% t "nav_polls" %}</a>
-        <a href="#">{% t "nav_feedback" %}</a>
+        <a href="{% url 'client:feedback' %}">{% t "nav_feedback" %}</a>
         <a href="{% url 'client:private_hall' %}">{% t "nav_private" %}</a>
-        <a href="#">{% t "nav_replies" %}</a>
+        <a href="{% url 'client:my_replies' %}">{% t "nav_replies" %}</a>
       </nav>
       <div class="header-actions">
         <div class="lang-switch">

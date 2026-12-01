@@ -258,4 +258,98 @@ def film_detail(request, film_id):
             days.append({"date": day, "key": key, "showings": []})
         days[-1]["showings"].append(s)
 
-    return render(request, "client/film_detail.html", {"film": film, "days": days})
+        return render(request, "client/film_detail.html", {"film": film, "days": days, **film_reviews(film)})
+
+    # ---------- Feedback, recommendations and My Replies (#65) – Reina ----------
+
+from django.db.models import Avg
+from django.shortcuts import redirect
+from django.urls import reverse
+
+from core.models import Feedback, Recommendation
+from core.otp import get_verified_client, otp_required
+
+MAX_TEXT = 1000
+
+
+def _text_field(model):
+    """Name of the column holding the client's text (the two tables may name it differently)."""
+    names = [f.name for f in model._meta.fields]
+    for name in ("comment", "text", "suggestion", "message", "content"):
+        if name in names:
+            return name
+
+
+def _public_value():
+    try:
+        choices = Feedback._meta.get_field("reply_visibility").choices or []
+    except Exception:
+        choices = []
+    for value, _ in choices:
+        if "PUB" in str(value).upper():
+            return value
+    return "PUBLIC"
+
+
+@otp_required
+def feedback(request):
+    client = get_verified_client(request)
+    films = Film.objects.filter(status="NOW").order_by("title")
+    error = None
+    if request.method == "POST":
+        kind = request.POST.get("kind")
+        text = request.POST.get("text", "").strip()[:MAX_TEXT]
+        if not text:
+            error = "fb_error_text"
+        elif kind == "review":
+            try:
+                rating = int(request.POST.get("rating", ""))
+            except ValueError:
+                rating = 0
+            film_id = request.POST.get("film", "")
+            film = films.filter(pk=film_id).first() if film_id.isdigit() else None
+            if not 1 <= rating <= 5:
+                error = "fb_error_rating"
+            else:
+                Feedback.objects.create(client=client, film=film, rating=rating,
+                                        **{_text_field(Feedback): text})
+                return redirect(f"{reverse('client:feedback')}?sent=review")
+        elif kind == "recommendation":
+            Recommendation.objects.create(client=client, **{_text_field(Recommendation): text})
+            return redirect(f"{reverse('client:feedback')}?sent=recommendation")
+    return render(request, "client/feedback.html", {
+        "films": films, "error": error, "sent": request.GET.get("sent"),
+        "selected_film": request.POST.get("film") or request.GET.get("film", ""),
+        "max_text": MAX_TEXT,
+    })
+
+
+@otp_required
+def my_replies(request):
+    client = get_verified_client(request)
+    public = _public_value()
+    items = []
+    for kind, model in (("review", Feedback), ("recommendation", Recommendation)):
+        text_field = _text_field(model)
+        for obj in model.objects.filter(client=client).order_by("-id"):
+            items.append({
+                "id": obj.id, "kind": kind,
+                "film": getattr(obj, "film", None),
+                "rating": getattr(obj, "rating", None),
+                "text": getattr(obj, text_field, ""),
+                "reply": (getattr(obj, "reply", "") or "").strip(),
+                "public": getattr(obj, "reply_visibility", None) == public,
+            })
+    items.sort(key=lambda i: i["id"], reverse=True)
+    return render(request, "client/my_replies.html", {"items": items})
+
+
+def film_reviews(film):
+    reviews = Feedback.objects.filter(film=film).order_by("-id")
+    return {
+        "reviews": reviews[:10],
+        "review_count": reviews.count(),
+        "average_rating": reviews.aggregate(a=Avg("rating"))["a"],
+        "public_value": _public_value(),
+        "review_text_field": _text_field(Feedback),
+    }

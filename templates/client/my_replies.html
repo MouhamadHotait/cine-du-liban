@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load cinema %}
+{% block title %}{% t "nav_replies" %} · {% t "site_name" %}{% endblock %}
+{% block content %}
+  <section class="section">
+    <div class="eyebrow">{% t "nav_replies" %}</div>
+    <h1>{% t "rp_title" %}</h1>
+
+    {% for i in items %}
+      <div class="card gold-top reply-item">
+        <div class="eyebrow">
+          {% if i.kind == "review" %}{% t "rp_review" %}{% if i.film %} · {% local i.film "title" %}{% else %} · {% t "fb_general" %}{% endif %}
+          {% if i.rating %} · <span class="stars-static" dir="ltr">{% for n in "12345" %}{% if forloop.counter <= i.rating %}★{% else %}☆{% endif %}{% endfor %}</span>{% endif %}
+          {% else %}{% t "rp_recommendation" %}{% endif %}
+        </div>
+        <p>{{ i.text|linebreaksbr }}</p>
+        {% if i.reply %}
+          <div class="reply-box">
+            <strong>{% t "rp_reply" %}</strong>
+            <p>{{ i.reply|linebreaksbr }}</p>
+          </div>
+        {% else %}
+          <p class="muted">⏳ {% t "rp_waiting" %}</p>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="card"><p class="muted">{% t "rp_empty" %}</p>
+        <a href="{% url 'client:feedback' %}" class="btn btn-primary">{% t "nav_feedback" %}</a></div>
+    {% endfor %}
+  </section>
+{% endblock %}

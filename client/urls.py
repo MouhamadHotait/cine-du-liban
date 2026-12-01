@@ -17,4 +17,6 @@ urlpatterns = [
     path("polls/", views.polls_page, name="polls"),
     path("polls/<int:poll_id>/vote/", views.poll_vote, name="poll_vote"),
     path("films/<int:film_id>/", views.film_detail, name="film_detail"),
+    path("feedback/", views.feedback, name="feedback"),
+    path("my-replies/", views.my_replies, name="my_replies"),
 ]
