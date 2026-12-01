@@ -330,6 +330,10 @@ TEXT = {
     "rv_title": {"en": "Reviews", "ar": "آراء المشاهدين", "fr": "Avis des spectateurs"},
     "rv_none": {"en": "No reviews yet. Be the first!", "ar": "لا توجد آراء بعد. كن أول من يكتب!", "fr": "Pas encore d'avis. Soyez le premier !"},
     "rv_write": {"en": "Write a review", "ar": "اكتب رأيك", "fr": "Écrire un avis"},
+    "pay_cash_closed": {"en": "Cash payment is not available less than 20 minutes before the showtime. Please pay by card.",
+                        "ar": "الدفع نقداً غير متاح قبل أقل من 20 دقيقة من موعد العرض. يرجى الدفع بالبطاقة.",
+                        "fr": "Le paiement en espèces n'est plus possible moins de 20 minutes avant la séance. Veuillez payer par carte."},
+
     # Film genres (key = "genre_" + genre in lowercase)
     "genre_drama": {"en": "Drama", "ar": "دراما", "fr": "Drame"},
     "genre_comedy": {"en": "Comedy", "ar": "كوميديا", "fr": "Comédie"},

@@ -1,5 +1,6 @@
 from datetime import date as date_cls
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django.db.models import Q
 from django.http import JsonResponse
@@ -143,8 +144,8 @@ def cashier_pay(request, booking_id):
     error = collect_cash(booking, request.staff)
     query = request.POST.get("q", "")
     if error:
-        return redirect(f"{reverse('staff:cashier')}?q={query}&error={error}")
-    return redirect(f"{reverse('staff:cashier')}?q={query}&paid={booking_number(booking)}")
+        return redirect(f"{reverse('staff:cashier')}?{urlencode({'q': query, 'error': error})}")
+    return redirect(f"{reverse('staff:cashier')}?{urlencode({'q': query, 'paid': booking_number(booking)})}")
 
 
 # ---------- Ticket Checker (FRS10) ----------

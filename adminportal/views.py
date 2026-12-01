@@ -185,8 +185,35 @@ def poll_close(request, poll_id):
     return redirect("adminportal:polls")
 # ---------- Private hall requests + chat (FRA12) – Ibrahim ----------
 
+from datetime import timedelta
+
 from client.private_hall import notify_new_message, purge_old_threads
 from core.models import Message, PrivateReservation
+
+
+def _private_hall_clash(reservation, hall):
+    """Return a description of what already uses the hall during the event, or None."""
+    tz = timezone.get_current_timezone()
+    start = datetime.combine(reservation.date, reservation.start_time, tzinfo=tz)
+    end = datetime.combine(reservation.date, reservation.end_time, tzinfo=tz)
+    if end <= start:
+        end += timedelta(days=1)  # ends after midnight
+    for s in Showing.objects.filter(hall=hall, status="SCHEDULED", start_time__lt=end + scheduling.BUFFER,
+                                    start_time__gte=start - timedelta(hours=5)).select_related("film"):
+        s_end = s.start_time + timedelta(minutes=s.film.duration)
+        if s.start_time < end + scheduling.BUFFER and s_end + scheduling.BUFFER > start:
+            return f"showing of “{s.film.title}” at {timezone.localtime(s.start_time):%H:%M}"
+    for other in PrivateReservation.objects.filter(hall=hall, status="APPROVED",
+                                                   date__in=[reservation.date - timedelta(days=1), reservation.date,
+                                                             reservation.date + timedelta(days=1)]
+                                                   ).exclude(id=reservation.id):
+        o_start = datetime.combine(other.date, other.start_time, tzinfo=tz)
+        o_end = datetime.combine(other.date, other.end_time, tzinfo=tz)
+        if o_end <= o_start:
+            o_end += timedelta(days=1)
+        if o_start < end and o_end > start:
+            return f"another private event {timezone.localtime(o_start):%d/%m %H:%M}–{timezone.localtime(o_end):%H:%M}"
+    return None
 
 
 @admin_required
@@ -213,12 +240,16 @@ def private_request(request, reservation_id):
                 if reservation.status == "NEW":
                     reservation.status = "DISCUSSION"
                     reservation.save(update_fields=["status"])
-                notify_new_message(request, reservation)  # FRC18: email notification to the client
-                messages.success(request, "Message sent. The client was notified by email.")
+                emailed = notify_new_message(request, reservation)  # FRC18: email notification to the client
+                messages.success(request, "Message sent." + (" The client was notified by email." if emailed
+                                 else " The client used a phone number, so they will see it on the website."))
         elif action == "approve":
             hall = Hall.objects.filter(id=request.POST.get("hall"), hall_type=reservation.hall_type).first()
+            clash = _private_hall_clash(reservation, hall) if hall else None
             if hall is None:
                 messages.error(request, "Choose a hall of the requested type before approving.")
+            elif clash:
+                messages.error(request, f"{hall.name} is not free then: {clash}. Choose another hall.")
             else:
                 reservation.hall = hall
                 reservation.status = "APPROVED"
@@ -269,6 +300,8 @@ def staff_edit(request, staff_id=None):
     if request.method == "POST" and form.is_valid():
         if member and member.id == request.staff.id and not form.cleaned_data["active"]:
             form.add_error("active", "You cannot deactivate your own account.")
+        elif member and member.id == request.staff.id and form.cleaned_data["role"] != "ADMIN":
+            form.add_error("role", "You cannot remove your own administrator role.")
         else:
             saved = form.save(commit=False)
             if form.cleaned_data.get("new_password"):
@@ -457,6 +490,7 @@ from django.views.decorators.http import require_POST
 
 from core.models import Feedback, Recommendation
 from core.notify import send_email
+from django.utils.html import escape
 
 MESSAGE_MODELS = {"feedback": Feedback, "recommendation": Recommendation}
 
@@ -531,8 +565,8 @@ def client_message_reply(request, kind, pk):
     contact = obj.client.phone_or_email if getattr(obj, "client_id", None) else ""
     if first_reply and "@" in contact:
         send_email(contact, "Ciné du Liban replied to your message",
-                   f"<p>Thank you for your message:</p><blockquote>{_message_row(kind, obj)['text']}</blockquote>"
-                   f"<p><strong>Our reply:</strong> {obj.reply}</p>",
+                   f"<p>Thank you for your message:</p><blockquote>{escape(_message_row(kind, obj)['text'])}</blockquote>"
+                   f"<p><strong>Our reply:</strong> {escape(obj.reply)}</p>",
                    text=f"Our reply: {obj.reply}")
     messages.success(request, "Reply saved." + (" The client was emailed." if first_reply and "@" in contact else ""))
     return redirect(f"{reverse('adminportal:client_messages')}?show={request.POST.get('show', 'unanswered')}")

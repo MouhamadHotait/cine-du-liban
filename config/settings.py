@@ -77,7 +77,7 @@ DATABASES = {
             "charset": "utf8mb4",
             "ssl": {"ca": certifi.where()},
         },
-                "CONN_MAX_AGE": 60,
+        "CONN_MAX_AGE": 60,
         "CONN_HEALTH_CHECKS": True,
     }
 }
@@ -103,6 +103,12 @@ STORAGES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# HTTPS on Vercel: secure cookies, and links in emails start with https://
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 # Email (Brevo) and OTP
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")

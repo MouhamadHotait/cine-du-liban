@@ -9,7 +9,7 @@ from core.booking import MAX_SEATS_PER_BOOKING, booking_summary, hold_is_active,
 from core.i18n import get_lang, translate
 from core.models import Booking, Showing
 from core.otp import get_verified_client, otp_required
-from core.payments import reserve_cash, start_card_payment
+from core.payments import cash_allowed, reserve_cash, start_card_payment
 from core.tickets import booking_id_from_token, ticket_token
 
 SESSION_SELECTION = "seat_selection"
@@ -91,6 +91,7 @@ def checkout(request, token):
         "summary": summary,
         "token": token,
         "seconds_left": max(0, int((summary["expires_at"] - timezone.now()).total_seconds())),
+        "cash_allowed": cash_allowed(booking),
     })
 
 
@@ -101,7 +102,8 @@ def pay(request, token):
     if not hold_is_active(booking):
         return redirect("client:checkout", token=token)
     if request.POST.get("method") == "cash":
-        reserve_cash(request, booking)
+        if not reserve_cash(request, booking):
+            return redirect("client:checkout", token=token)
         return redirect(reverse("ticket", args=[token]) + "?new=1")
     return start_card_payment(request, booking)
     # ---------- Private hall reservations + chat (FRC17–FRC19) ----------
@@ -211,7 +213,7 @@ def poll_vote(request, poll_id):
 
     pending = request.session.pop(SESSION_PENDING_VOTE, None)
     client = get_verified_client(request)
-    if not pending or pending["poll"] != poll_id or client is None:
+    if not pending or pending["poll"] != poll_id or client is None or not str(pending.get("option", "")).isdigit():
         return redirect("client:polls")
 
     with transaction.atomic():
@@ -257,7 +259,7 @@ def film_detail(request, film_id):
             days.append({"date": day, "key": key, "showings": []})
         days[-1]["showings"].append(s)
 
-        return render(request, "client/film_detail.html", {"film": film, "days": days, **film_reviews(film)})
+    return render(request, "client/film_detail.html", {"film": film, "days": days, **film_reviews(film)})
 
     # ---------- Feedback, recommendations and My Replies (#65) – Reina ----------
 
