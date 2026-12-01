@@ -317,3 +317,51 @@ def shift_delete(request, shift_id):
     shift.delete()
     messages.success(request, "Shift removed.")
     return redirect("adminportal:staff_edit", staff_id=staff_id)
+# ---------- Staff requests (FRA9) and automatic check-outs (FRA10) – Ibrahim ----------
+
+from core.models import StaffRequest
+
+
+@admin_required
+def staff_requests(request):
+    if request.method == "POST":
+        req = get_object_or_404(StaffRequest, id=request.POST.get("request_id"), status="PENDING")
+        decision = request.POST.get("decision")
+        if decision in ("APPROVED", "REJECTED"):
+            req.status = decision
+            req.save(update_fields=["status"])
+            messages.success(request, f"{req.staff.name}'s request was {decision.lower()}. "
+                                      "They can see the decision in the Staff Portal.")
+        return redirect("adminportal:staff_requests")
+    return render(request, "adminportal/staff_requests.html", {
+        "pending": StaffRequest.objects.filter(status="PENDING").select_related("staff").order_by("start_date"),
+        "decided": StaffRequest.objects.exclude(status="PENDING").select_related("staff").order_by("-start_date")[:30],
+    })
+
+
+@admin_required
+def auto_checkouts(request):
+    if request.method == "POST":
+        entry = get_object_or_404(TimesheetEntry, id=request.POST.get("entry_id"), auto_check_out=True)
+        try:
+            corrected_time = datetime.strptime(request.POST.get("check_out", ""), "%H:%M").time()
+        except ValueError:
+            messages.error(request, "Enter the correct check-out time.")
+            return redirect("adminportal:auto_checkouts")
+        local_in = timezone.localtime(entry.check_in_time)
+        corrected = datetime.combine(local_in.date(), corrected_time, tzinfo=local_in.tzinfo)
+        if corrected <= entry.check_in_time:
+            corrected += timedelta(days=1)  # the shift ended after midnight
+        if corrected > timezone.now():
+            messages.error(request, "The check-out time cannot be in the future.")
+        elif corrected - entry.check_in_time > timedelta(hours=16):
+            messages.error(request, "That would make the shift longer than 16 hours. Check the time.")
+        else:
+            entry.check_out_time = corrected
+            entry.auto_check_out = False  # reviewed and corrected by the administrator
+            entry.save(update_fields=["check_out_time", "auto_check_out"])
+            messages.success(request, f"Check-out for {entry.staff.name} corrected to {corrected:%H:%M}.")
+        return redirect("adminportal:auto_checkouts")
+    return render(request, "adminportal/auto_checkouts.html", {
+        "entries": TimesheetEntry.objects.filter(auto_check_out=True).select_related("staff").order_by("-check_in_time"),
+    })

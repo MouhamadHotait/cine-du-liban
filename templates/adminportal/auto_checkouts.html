@@ -1,0 +1,28 @@
+{% extends "adminportal/base_admin.html" %}
+{% block content %}
+  <div class="eyebrow">Administration · Staff</div>
+  <h1>Automatic check-outs</h1>
+  <p class="muted">These staff members didn't check out, so the system checked them out one hour after their shift ended. Enter the real check-out time.</p>
+
+  <table>
+    <tr><th>Staff</th><th>Date</th><th>Checked in</th><th>Automatic check-out</th><th>Correct check-out</th></tr>
+    {% for e in entries %}
+      <tr>
+        <td><strong>{{ e.staff.name }}</strong><br><span class="muted">{{ e.staff.get_role_display }}</span></td>
+        <td>{{ e.check_in_time|date:"D d/m/Y" }}</td>
+        <td>{{ e.check_in_time|time:"H:i" }}</td>
+        <td><span class="badge gold">{{ e.check_out_time|time:"H:i" }}</span></td>
+        <td>
+          <form method="post" class="row-actions">
+            {% csrf_token %}
+            <input type="hidden" name="entry_id" value="{{ e.id }}">
+            <input type="time" name="check_out" value="{{ e.check_out_time|time:'H:i' }}" required class="price-input">
+            <button type="submit" class="btn btn-small btn-primary">Save</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="muted">No automatic check-outs to review.</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}
